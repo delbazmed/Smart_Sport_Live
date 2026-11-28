@@ -8839,11 +8839,11 @@ function dmRender(){var b=document.getElementById('dm-body');if(!b)return;var cl
   var ak=dmAk(s);
   if(!ak){b.innerHTML=h+'<div style="padding:16px;text-align:center;color:#fbbf24;font-weight:800;font-size:12px">⚠️ النشاط الفردي لهذا التلميذ ليس وثباً أو رمياً</div>';return;}
   var ac=AF[ak],ev=dmEv(s),lk=isLocked(DM.tk),lv=cls?cls.level:null;
-  var best=bestTrial(ev.tr,ak),bsc=best!==null?lookup(best,s.gender,lv,ak):null;
+  var trL=ev.tr.slice();if(DM.buf!==null&&DM.buf!==''&&DM.buf!=='.')trL[DM.k]=parseFloat(DM.buf);var best=bestTrial(trL,ak),bsc=best!==null?lookup(best,s.gender,lv,ak):null;
   h+='<div style="font-size:11px;font-weight:800;color:#94a3b8;text-align:center">'+ac.ic+' '+ac.n+' ('+ac.u+')'+(lk?' · <span style="color:#f87171">🔒 '+TLB[DM.tk]+' مقفل</span>':'')+'</div>';
   h+='<div class="dm-trs" style="grid-template-columns:repeat('+ac.tr+',1fr)">';
   for(var i=0;i<ac.tr;i++){var on=i===DM.k;var raw=(on&&DM.buf!==null)?DM.buf:ev.tr[i];var x=raw==='x';var hv=!x&&raw!==''&&raw!=null&&!isNaN(parseFloat(raw));
-    var sc=hv?lookup(parseFloat(raw),s.gender,lv,ak):null;var bs=hv&&best!==null&&parseFloat(raw)===best&&!(on&&DM.buf!==null);
+    var sc=hv?lookup(parseFloat(raw),s.gender,lv,ak):null;var bs=hv&&best!==null&&parseFloat(raw)===best;
     h+='<div class="dm-tr'+(on?' on':'')+(hv?' has':'')+(x?' xx':'')+(bs?' bst':'')+'" onclick="dmPickK('+i+')"><div class="l">المحاولة '+(i+1)+'</div><div class="v">'+(x?'x':(raw===''||raw==null?'—':escA(String(raw))))+'</div><div class="s">'+(x?'خاطئة':(sc!==null?fmt(sc)+'/20':'&nbsp;'))+'</div></div>';}
   h+='</div>';
   h+='<div class="dm-best"><span style="font-size:12px;color:#94a3b8">⭐ الأفضل</span><span style="direction:ltr;font-size:18px">'+(best!==null?best+' '+ac.u:'—')+'</span><span style="font-family:var(--fn);font-size:22px;color:#34d399">'+(bsc!==null?fmt(bsc)+'/20':'—')+'</span></div>';
