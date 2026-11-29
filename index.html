@@ -3832,6 +3832,11 @@ async function _mceSaveAll(){if(!MCE||MCE.edit!==null||mceTot()!==20||!MCE.crit.
   if(mcCustom()&&(shrink||dropped)){var rws=[];if(shrink)rws.push(['✂️','قيم التلاميذ في المعايير المحذوفة تُمسح، والقيم الأكبر من الحد الجديد تُقصّ إليه']);if(dropped)rws.push(['🏃','الحصص الزائدة المسجَّلة فيها غياب أو مرض تُهمل من الحساب']);rws.push(['↩️','يمكن التراجع بزر ↩️ ما دام التطبيق مفتوحاً']);
     var ok=await dlgConfirm({tone:'warn',icon:'⚠️',title:'تعديل الإعداد',sub:'تغيير يمسّ بيانات مسجَّلة',rows:rws,confirmText:'متابعة الحفظ'});if(!ok)return;}
   snapshot('إعداد م.م المخصَّصة');
+  // معيار يبدأ كاملاً: نحفظ ما خُصم من التلميذ لا ما تبقّى له — عند تغيير الحد الأقصى تُزاح القيم بالفرق حتى لا يتضاعف الخصم
+  (function(){var om={};old.forEach(function(c){om[c.id]={max:c.max,st:cStart(c)};});var gk=mcLvOn()?MCED_K:null;
+    MCE.crit.forEach(function(c){var o=om[c.id];if(!o||o.st!=='full'||c.st!=='full')return;var d=Math.round((c.max-o.max)*100)/100;if(!d)return;
+      D.students.forEach(function(s){if(gk&&mcKeyCls(s.classId)!==gk)return;initStu(s);['t1','t2','t3'].forEach(function(tk){if(D.locked||termLocked(tk))return;var cx=s.terms[tk].mc.cx;
+        if(cx&&typeof cx[c.id]==='number')cx[c.id]=Math.max(0,Math.min(c.max,Math.round((cx[c.id]+d)*100)/100));});});});})();
   var ids={};MCE.crit.forEach(function(c){ids[c.id]=1;});
   var st=mcEdSt();st.mcCrit=MCE.crit.map(function(c){return{id:c.id,name:c.name,max:c.max,st:c.st,dec:c.dec,inc:c.inc,md:c.md||'step',step:Math.min(c.dec,c.inc)};});
   st.mcSes={n:MCE.sn,v:MCE.sv};delete st.mcAtt;st.hideRoleBtn=!!MCE.hrb;
