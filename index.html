@@ -8938,6 +8938,8 @@ function sw4Eligible(s){
   // ses: 2=present, 1=sick/excused, 0=absent
   var hasPresent=ses.some(function(v){return v===2;});
   if(ses.length>0 && !hasPresent) return false;
+  // الغائب والمريض في الحصة الحالية (زر الغياب أو 🤒 أمام الاسم) لا يظهر
+  if(sesState(t,curSesIdx(s.classId,tk))!=='pr') return false;
   // exclude already used (finished their run this session)
   if((SW4.used||[]).indexOf(s.id)!==-1) return false;
   // exclude students who already have a time in the SELECTED trial slot for this event
@@ -8988,7 +8990,7 @@ function sw4PkRender(curSid){
   var h='';
   // Available students
   if(stuList.length===0){
-    h+='<div style="padding:24px;text-align:center;color:rgba(255,255,255,.4);font-family:var(--ff);font-weight:700">🏁 لا يوجد تلاميذ متاحون<br><span style="font-size:11px">(استُبعد الغائبون والمعفيون ومن أُنهيت محاولتهم)</span></div>';
+    h+='<div style="padding:24px;text-align:center;color:rgba(255,255,255,.4);font-family:var(--ff);font-weight:700">🏁 لا يوجد تلاميذ متاحون<br><span style="font-size:11px">(استُبعد الغائبون والمرضى والمعفيون ومن أُنهيت محاولتهم)</span></div>';
   } else {
     h+='<div class="sw4-pk-item" data-n="بدون" onclick="sw4PickStu('+SW4_PKL+',\'\')"><div class="sw4-pk-av" style="background:rgba(255,255,255,.06);color:rgba(255,255,255,.25)">✕</div><div style="font-size:12px;color:rgba(255,255,255,.3);font-weight:700;font-family:var(--ff)">بدون تلميذ</div></div>';
     stuList.forEach(function(s){
