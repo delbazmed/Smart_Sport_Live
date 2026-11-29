@@ -3047,7 +3047,7 @@ function rHome(){
   }
 
   const COMPACT=sesModeOn(cls.id);const autoSes=sesModeKey(cls.id)!=='free';
-  h+='<div class="stuhdr"><span class="stt">التلاميذ</span><span style="display:flex;align-items:center;gap:8px"><span class="sts">'+stus.length+' تلميذ'+(leftN?' · 🚪 '+leftN+' مغادر':'')+'</span><button onclick="sortClassAlpha()" title="ترتيب أبجدي حسب اللقب" aria-label="ترتيب أبجدي حسب اللقب" style="width:30px;padding:5px 0;border-radius:8px;border:1px solid var(--ln);background:var(--p3);color:var(--tx2);font-family:var(--ff);font-size:12px;font-weight:900;cursor:pointer;line-height:1.2">أ↓</button><button onclick="grpOpen()" title="أفواج القسم المدمج" aria-label="أفواج القسم المدمج" style="width:30px;padding:5px 0;border-radius:8px;border:1px solid var(--ln);background:var(--p3);color:var(--tx2);font-family:var(--ff);font-size:12px;cursor:pointer;line-height:1.2">👥</button><button onclick="toggleSesMode()" style="padding:5px 10px;border-radius:8px;border:1px solid '+(COMPACT?'rgba(0,217,126,.4)':'var(--ln)')+';background:'+(COMPACT?'var(--gb)':'var(--p3)')+';color:'+(COMPACT?'var(--g)':'var(--tx2)')+';font-family:var(--ff);font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap">'+(COMPACT?'📋 العرض الكامل':'🏃 وضع الحصة')+'</button></span></div>'+
+  h+='<div class="stuhdr"><span class="stt">التلاميذ</span><span style="display:flex;align-items:center;gap:8px"><span class="sts">'+stus.length+' تلميذ'+'</span>'+(leftN?'<button id="lv-quick" onclick="lvQuick()" title="عرض المغادرين" style="padding:5px 9px;border-radius:8px;border:1px solid rgba(245,158,11,.45);background:rgba(245,158,11,.1);color:var(--gold);font-family:var(--ff);font-size:12px;font-weight:900;cursor:pointer;line-height:1.2;white-space:nowrap">🚪 '+leftN+' مغادر</button>':'')+'<button onclick="sortClassAlpha()" title="ترتيب أبجدي حسب اللقب" aria-label="ترتيب أبجدي حسب اللقب" style="width:30px;padding:5px 0;border-radius:8px;border:1px solid var(--ln);background:var(--p3);color:var(--tx2);font-family:var(--ff);font-size:12px;font-weight:900;cursor:pointer;line-height:1.2">أ↓</button><button onclick="grpOpen()" title="أفواج القسم المدمج" aria-label="أفواج القسم المدمج" style="width:30px;padding:5px 0;border-radius:8px;border:1px solid var(--ln);background:var(--p3);color:var(--tx2);font-family:var(--ff);font-size:12px;cursor:pointer;line-height:1.2">👥</button><button onclick="toggleSesMode()" style="padding:5px 10px;border-radius:8px;border:1px solid '+(COMPACT?'rgba(0,217,126,.4)':'var(--ln)')+';background:'+(COMPACT?'var(--gb)':'var(--p3)')+';color:'+(COMPACT?'var(--g)':'var(--tx2)')+';font-family:var(--ff);font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap">'+(COMPACT?'📋 العرض الكامل':'🏃 وضع الحصة')+'</button></span></div>'+
     (COMPACT?'<div style="padding:0 18px 6px;font-size:11px;font-weight:800;color:var(--g)">🏃 وضع الحصة'+(autoSes?' (تلقائي — حصة مبرمجة الآن)':'')+'</div>':'');
   if(!COMPACT)h+='<div class="improw"><button class="ibtn gr" onclick="openAddStu()"><svg><use href="#i-plus"/></svg>إضافة يدوي</button><button class="ibtn" onclick="openTools()">🧰 أدوات القسم</button></div>';
   h+='<div style="padding:0 18px 10px;display:flex;gap:6px">'+
@@ -3086,7 +3086,7 @@ function rHome(){
       const sIdx=clsStus.findIndex(x=>x.id===s.id);
       h+='<div class="srow-wrap'+(s.left?' left-row':'')+'" data-sid="'+s.id+'"'+(s.left?' style="display:none;opacity:.55"':'')+'>'+
         '<div class="srow" onclick="openStu(\''+s.id+'\')">'+
-          '<div class="snum">'+(s.left?'🚪':String(_num).padStart(2,'0'))+'</div>'+
+          '<div class="snum"'+(s.left?' onclick="event.stopPropagation();editStu(\''+s.id+'\')" title="معلومات المغادرة والتعديل" style="cursor:pointer;font-size:20px"':'')+'>'+(s.left?'🚪':String(_num).padStart(2,'0'))+'</div>'+
           '<div class="sav '+(s.gender==='male'?'m':'f')+'"></div>'+
           '<div class="sinf">'+
             '<div class="sna">'+s.name+absTag(s)+(roleMark(s)?' <span title="دور">'+roleMark(s)+'</span>':'')+(s.left?' <span style="font-size:10px;color:var(--tx3);font-weight:700">🚪 غادر '+fmtDM(s.left)+(s.leftWhy?' · '+escH(lvText(s)):'')+'</span>':'')+'</div>'+
@@ -3094,7 +3094,7 @@ function rHome(){
           '</div>'+
           '<div style="display:flex;align-items:center;margin-left:4px">'+scoreHtml+'</div>'+
         '</div>'+
-        '<div class="sxtra-row">'+
+        '<div class="sxtra-row"'+(s.left?' style="display:none"':'')+'>'+
           (!isAllEx(s)&&roleBtnOn()?'<button class="cap-btn'+((s.captain&&s.equipment)?' on':s.captain?' on':s.equipment?' eq':(stuTasks(s).length?' eq':''))+'" onclick="event.stopPropagation();openRoleMenu(\''+s.id+'\',this)" title="تعيين دور">'+((s.captain&&s.equipment)?'⭐':s.captain?'👑':s.equipment?'🎒':(stuTasks(s).length?'🏷️':'○'))+'</button>'+
           '<div class="pcard-wrap">'+
             (mcCustom()?cxqBtns(s,0):'<button class="pcard pc-g" onclick="event.stopPropagation();stuCard(\''+s.id+'\',\'g\')" title="مشاركة +0.25">🟢</button>'+
@@ -4649,6 +4649,10 @@ function stuFiltTest(s,cls,f){
     case 'noAc':return stuEvaMissing(s,'ac');
   }
   return true;}
+// 🚪 زر «n مغادر»: يعرض المغادرين مباشرة، وضغطة ثانية تعيد القائمة العادية
+function lvQuick(){var f=document.getElementById('stu-filter');if(!f)return;var on=f.value!=='left';f.value=on?'left':'all';filterStudents();
+  var b=document.getElementById('lv-quick');if(b){b.style.background=on?'var(--gold)':'rgba(245,158,11,.1)';b.style.color=on?'#fff':'var(--gold)';}
+  if(on){var r=document.querySelector('#srows-main .left-row');if(r)setTimeout(function(){r.scrollIntoView({behavior:'smooth',block:'center'});},60);}}
 function stuFilterSelect(cls,stus,leftN){
   var ann=curHomeMode()==='annual';
   var cnt=function(f){return stus.filter(function(s){return stuFiltTest(s,cls,f);}).length;};
