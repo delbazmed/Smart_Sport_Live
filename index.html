@@ -7573,6 +7573,14 @@ td.nbname{font-weight:800;color:#0f2d4f}
 .watermark{color:rgba(15,45,79,.035)}
 @media print{.page{margin:0 auto}}
 `;
+// ⊘ المعفى في الكشوف: إكمال خانات السطر حتى آخر عمود مثل باقي التلاميذ
+function fixExRows(doc){try{if(!doc)return;var W=function(tr){var n=0;for(var i=0;i<tr.cells.length;i++)n+=tr.cells[i].colSpan||1;return n;};
+  var isEx=function(tr){for(var i=0;i<tr.cells.length;i++){var c=tr.cells[i];if((c.colSpan||1)>1&&(c.classList.contains('exempt-cell')||c.textContent.trim()==='معفى'))return true;}return false;};
+  var hasRs=function(tr){for(var i=0;i<tr.cells.length;i++)if((tr.cells[i].rowSpan||1)>1)return true;return false;};
+  doc.querySelectorAll('tr').forEach(function(tr){if(!isEx(tr)||tr.dataset.exFixed)return;var p=tr.parentNode,ref=0;
+    [].slice.call(p.children).forEach(function(o){if(o!==tr&&o.tagName==='TR'&&!isEx(o)&&!hasRs(o)&&o.cells.length>1)ref=Math.max(ref,W(o));});
+    var miss=ref-W(tr);for(var k=0;k<miss;k++)tr.appendChild(doc.createElement('td'));tr.dataset.exFixed='1';});}catch(e){}}
+(function(){var f=document.getElementById('pdfFrame');if(f)f.addEventListener('load',function(){fixExRows(f.contentDocument);});})();
 function openGradeSheetPDF(html, title){
   var _gs=gradeSheetStyle()+sheetThemeHead(html);if(/data-nofit/.test(html))_gs=_gs.replace(/<script>[\s\S]*?<\/script>/,'');
   const full='<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="UTF-8"><title>'+title+'</title>'+_gs+'<\/head><body>'+html+'<\/body><\/html>';
