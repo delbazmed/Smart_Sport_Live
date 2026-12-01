@@ -8974,10 +8974,6 @@ function sw4Eligible(s){
   var tk=SW4.term||'t1';
   var t=s.terms[tk];
   if(t.exempted) return false;
-  var ses=t.mc.ses||[];
-  // ses: 2=present, 1=sick/excused, 0=absent
-  var hasPresent=ses.some(function(v){return v===2;});
-  if(ses.length>0 && !hasPresent) return false;
   // الغائب والمريض في الحصة الحالية (زر الغياب أو 🤒 أمام الاسم) لا يظهر
   if(sesState(t,curSesIdx(s.classId,tk))!=='pr') return false;
   if(evAbOf(t,SW4.etype||'fard')) return false;
