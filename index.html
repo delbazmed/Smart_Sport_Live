@@ -1460,7 +1460,7 @@ body{max-width:480px;margin:0 auto;display:flex;flex-direction:column;-webkit-fo
         <div class="ail">التطبيق الاحترافي لأساتذة التربية البدنية والرياضية</div>
         <div style="height:14px"></div>
         <div class="ail">المطور: <strong style="color:var(--g)">Delbaz_Med</strong></div>
-        <div class="ail">الإصدار: <strong style="color:var(--gold)">2.23.0 · 30 نوفمبر 2026</strong></div>
+        <div class="ail">الإصدار: <strong style="color:var(--gold)">2.24.0 · 2 ديسمبر 2026</strong></div>
         <button onclick="showWhatsNewModal(true)" style="margin-top:10px;padding:9px 16px;border-radius:10px;border:1px solid var(--ln);background:var(--p3);color:var(--tx);font-family:var(--ff);font-size:12px;font-weight:800;cursor:pointer">📜 سجل التغييرات</button>
         <div class="ail" style="margin-top:8px">EPS · DZ · 2026</div>
       </div>
@@ -3187,9 +3187,6 @@ function rTC(){
     const jnm=t.actJ?AJ[t.actJ].ic+' '+AJ[t.actJ].n:'⚙️ لم يُحدد — اذهب لـ 🎯';
     h+='<div class="achrow"><div class="ach"><div class="achic">🏃</div><div><div class="achel">فردي</div><div class="achnm">'+fnm+'</div></div></div><div class="ach"><div class="achic">🏐</div><div><div class="achel">جماعي</div><div class="achnm">'+jnm+'</div></div></div></div>';
     h+='<div class="agrid"><button class="ab cb" onclick="openMC(\''+s.id+'\',\''+tk+'\');nav(\'s-mc\')"><svg><use href="#i-clip"/></svg>م.مستمرة</button><button class="ab co" onclick="openEval(\''+s.id+'\',\''+tk+'\',\'fard\');nav(\'s-ev\')"><svg><use href="#i-trp"/></svg>الفرض</button><button class="ab cg" onclick="openEval(\''+s.id+'\',\''+tk+'\',\'test\');nav(\'s-ev\')"><svg><use href="#i-chart"/></svg>الاختبار</button></div>';
-    if(avg!==null&&avg>=15){
-      h+='<button onclick="generateTermDiploma(\''+s.id+'\',\''+tk+'\')" style="width:100%;margin:14px 0 6px;padding:14px;background:linear-gradient(135deg,#daa520,#ffd700);border:none;border-radius:var(--r);color:#1a3a1f;font-family:var(--ff);font-size:13px;font-weight:900;cursor:pointer;box-shadow:0 4px 20px rgba(218,165,32,.3)">🏆 إصدار شهادة تفوق — '+TLB[tk]+'</button>';
-    }
     h+='<div style="margin:12px 0"><button onclick="printTermCard(\''+s.id+'\',\''+tk+'\')" style="width:100%;padding:12px;background:rgba(79,142,255,.12);border:1px solid rgba(79,142,255,.3);border-radius:var(--r);color:var(--blu);font-family:var(--ff);font-size:12px;font-weight:800;cursor:pointer">🪪 بطاقة '+TLB[tk]+'</button></div>';
     if(s.phone){
       h+='<div style="margin-bottom:8px;background:linear-gradient(135deg,rgba(37,211,102,.1),transparent);border:1px solid rgba(37,211,102,.2);border-radius:var(--rl);padding:14px"><div style="font-size:12px;font-weight:800;margin-bottom:10px">📲 إرسال نتائج '+TLB[tk]+'</div><button class="wabtn" onclick="sendWA(\''+s.id+'\',\''+tk+'\')"><svg width="16" height="16"><use href="#i-wa"/></svg>إرسال عبر واتساب</button></div>';
@@ -6906,7 +6903,7 @@ var FAQ=[
   a:'<ol><li>تبويب <b>🎒 العتاد</b> في الشريط السفلي.</li><li><b>🏫 مخزن المؤسسة</b> ← <b>➕ إضافة</b> لكل فئة (الكمية والسعر).</li><li>تابع الخارج والتالف والمفقود من التبويبات.</li></ol>',
   img:['faq/f41a.webp']},
  {id:'f42',s:16,q:'كيف أُخرج شهادة تفوق لتلميذ؟',kw:'شهادة تفوق diplome certificat excellence تشجيع',
-  a:'<ol><li>افتح صفحة التلميذ.</li><li><b>السنوي</b> (معدل 18 فأكثر) أو الفصل (15 فأكثر).</li><li>اضغط <b>🏆 شهادة التفوق</b> ثم نزّلها أو شاركها.</li></ol>',
+  a:'<ol><li>الرئيسية ← <b>🧰 أدوات القسم</b> ← <b>🏆 بطاقات التفوق</b>.</li><li>اختر <b>الفصل</b> (معدل 15 فأكثر) أو <b>السنوي</b>.</li><li>أمام التلميذ: <b>👁️</b> لرؤيتها، أو <b>💬 واتساب</b> / <b>📧 بريد</b> لإرسالها.</li></ol>',
   img:[]},
  {id:'f43',s:9,q:'كيف أقسّم التلاميذ إلى فرق؟',kw:'فرق فريق تقسيم equipes groupes نقسم',
   a:'<ol><li><b>🎯 الأنشطة</b> ← <b>🤝 فتح الفرق والمستويات</b>.</li><li>اختر القسم ثم الذكور أو الإناث.</li><li><b>➕ فريق جديد</b> ثم اضغط الاسم ← <b>⬇️ نقل هنا</b>.</li></ol>',
@@ -6974,6 +6971,8 @@ var FAQ=[
  {id:'f64',s:9,q:'كيف أستعمل ميقاتي الحارتين وأقيّم الأداء؟',kw:'ميقاتي كرونو chrono حارتين حارات توقيت سرعة تقييم الاداء المشاركة',
   a:'<ol><li>افتح <b>📝 فرض</b> لتلميذ واختر نشاط سرعة.</li><li>اضغط <b>🏟️ تشغيل كرونو الحارتين + التقييم</b>.</li><li>اختر تلميذاً لكل حارة ← <b>🚀 انطلاق</b> ← <b>🏁</b> عند الوصول.</li><li>تحت كل حارة: <b>⭐ تقييم الأداء والمشاركة</b> (ضعيف · متوسط · جيد · ممتاز) يُسجَّل في م.م مباشرة.</li><li><b>💾 حفظ وترحيل</b>.</li></ol>',
   img:['faq/f64a.webp']},
+ {id:'f99',s:16,q:'كيف أرسل بطاقات التفوق لكل القسم؟',kw:'بطاقات التفوق شهادة ارسال واتساب بريد ايميل email gmail pdf القسم',
+  a:'<ol><li>الرئيسية ← <b>🧰 أدوات القسم</b> ← <b>🏆 بطاقات التفوق</b>.</li><li>اختر <b>ف1 / ف2 / ف3 / السنوي</b> فتظهر قائمة المتفوقين.</li><li>أمام كل تلميذ: <b>💬 واتساب</b> أو <b>📧 بريد</b> (اختر Gmail) ثم اختر المحادثة أو اكتب البريد واضغط إرسال. تظهر ✓ أمام من أُرسلت له.</li><li><b>⬇️ تحميل الكل PDF</b>: كل البطاقات في ملف واحد للطباعة أو لمجموعة القسم.</li><li>لحفظ بريد التلميذ: <b>تعديل</b> ← خانة <b>📧 البريد الإلكتروني</b>.</li></ol>'},
  {id:'f98',s:9,q:'تلميذ غاب يوم الفرض أو الاختبار، ماذا أفعل؟',kw:'غائب غياب يوم الاختبار الفرض صفر 00 مبرر منقطع استدراك',
   a:'<ol><li>افتح <b>📝 الفرض</b> أو <b>الاختبار</b> للتلميذ ← <b>🚫 غائب يوم الاختبار</b>.</li><li><b>بدون مبرر</b> أو <b>منقطع</b>: النقطة <b>00</b> في الكشف والمعدل.</li><li><b>بمبرر</b>: الخانات فارغة حتى الاستدراك.</li><li>إن أجرى التقييم لاحقاً: أدخل نتيجته عادياً فتُلغى الحالة وحدها. وزر <b>إلغاء</b> يزيلها إن أخطأت.</li><li>الغائب لا يظهر في الكرونو ولوحة القياس والتنقيط الجماعي.</li></ol>'},
  {id:'f97',s:9,q:'كيف أقيس الوثب والرمي وأسجّل المحاولة الخاطئة؟',kw:'لوحة القياس وثب طويل جلة رمي مسافة محاولة خاطئة x الغاء المحاولة تلقائي يدوي',
@@ -7158,11 +7157,6 @@ function rAnnualTab(){
   h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px">';
   [{l:'م.مستمرة سنوياً',v:annMC,c:'var(--blu)'},{l:'الفرض سنوياً',v:annF,c:'var(--gold)'},{l:'الاختبار سنوياً',v:annT,c:'var(--g)'},{l:'فصول نشطة',v:['t1','t2','t3'].filter(k=>!s.terms[k].exempted&&calcTerm(s.terms[k],s.gender,c.level)!==null).length+'/3',c:'var(--pnk)',raw:true}].forEach(st=>{h+='<div class="ann-stat"><div class="ann-stat-lbl">'+st.l+'</div><div style="font-family:var(--fn);font-size:32px;letter-spacing:.5px;color:'+st.c+'">'+(st.raw?st.v:st.v!==null?fmt(st.v):'—')+'</div></div>';});
   h+='</div>';
-  // Auto-check diploma eligibility
-  var _diplomaReasons=checkDiplomaEligibility(s,c);
-  if(_diplomaReasons.length>0){
-    h+='<button onclick="generateDigitalDiploma(\''+s.id+'\')" style="width:100%;margin:14px 0 6px;padding:14px;background:linear-gradient(135deg,#daa520,#ffd700);border:none;border-radius:var(--r);color:#1a3a1f;font-family:var(--ff);font-size:13px;font-weight:900;cursor:pointer;box-shadow:0 4px 20px rgba(218,165,32,.3)">🏆 إصدار شهادة التفوق</button>';
-  }
   h+='<div style="margin:12px 0;display:flex;gap:8px"><button onclick="exportStudentAnnualSheet()" style="flex:1;padding:12px;background:rgba(0,150,80,.12);border:1px solid rgba(0,150,80,.3);border-radius:var(--r);color:var(--g);font-family:var(--ff);font-size:12px;font-weight:800;cursor:pointer">📋 كشف PDF</button><button onclick="printStudentCard()" style="flex:1;padding:12px;background:rgba(79,142,255,.12);border:1px solid rgba(79,142,255,.3);border-radius:var(--r);color:var(--blu);font-family:var(--ff);font-size:12px;font-weight:800;cursor:pointer">🪪 بطاقة النتائج</button></div>';
   if(s.phone){h+='<div style="margin-top:16px;background:linear-gradient(135deg,rgba(37,211,102,.1),transparent);border:1px solid rgba(37,211,102,.2);border-radius:var(--rl);padding:14px"><div style="font-size:12px;font-weight:800;margin-bottom:10px">📲 إرسال عبر واتساب</div><button class="wabtn" onclick="sendWA(\''+s.id+'\',\'annual\')"><svg width=\"16\" height=\"16\"><use href=\"#i-wa\"/></svg>إرسال المعدل السنوي</button><div class="wami" style="margin-top:8px"><button class="wamb" onclick="sendWA(\''+s.id+'\',\'t1\')">ف 1</button><button class="wamb" onclick="sendWA(\''+s.id+'\',\'t2\')">ف 2</button><button class="wamb" onclick="sendWA(\''+s.id+'\',\'t3\')">ف 3</button></div></div>';}
   h+='</div>';
@@ -10971,9 +10965,10 @@ function invBillRe(i){var f=invD().bills[i];if(!f)return;invBillOut({sup:f.sup,n
 function invBillRm(i){var v=invD(),f=v.bills[i];if(!f)return;dlgConfirm({icon:'🗑️',tone:'red',title:'حذف الفاتورة من الأرشيف؟',subject:{ini:'🧾',name:'فاتورة '+(f.no||''),meta:f.sup||''},sub:'لا يُعدَّل المخزن؛ الكميات المُدخلة تبقى فيه.',confirmText:'حذف'}).then(function(ok){if(!ok)return;snapshot('حذف فاتورة');v.bills.splice(i,1);SD();invBills();});}
 
 var CHANGELOG = {
-  version: '2.23.0',
-  date: '30 نوفمبر 2026',
+  version: '2.24.0',
+  date: '2 ديسمبر 2026',
   items: [
+    {ic:'🏆', t:'بطاقات التفوق للقسم', d:'في «🧰 أدوات القسم»: كل متفوقي القسم (ف1/ف2/ف3/السنوي) في شاشة واحدة، وأمام كل تلميذ «💬 واتساب» و«📧 بريد» لإرسال بطاقته، مع علامة ✓ بعد الإرسال، و«⬇️ تحميل الكل PDF». وخانة جديدة للبريد الإلكتروني في بيانات التلميذ.'},
     {ic:'🚫', t:'غائب يوم الفرض أو الاختبار', d:'زر «🚫 غائب يوم الاختبار» في شاشة التقييم: بدون مبرر أو منقطع = 00 في الكشف والمعدل، بمبرر = فارغة حتى الاستدراك. إدخال نتيجة التلميذ لاحقاً يُلغي الحالة. الغائب لا يظهر في الكرونو ولوحة القياس والتنقيط الجماعي.'},
     {ic:'👥', t:'التنقيط الجماعي', d:'لا يظهر فيه المعفى ولا الغائب ولا المريض في حصة اليوم.'},
     {ic:'📏', t:'لوحة القياس + التقييم (وثب ورمي)', d:'في الفرض والاختبار للوثب الطويل والجلة: تلميذ واحد في كل مرة، 3 محاولات بأزرار أرقام، «✗ محاولة خاطئة» تُسجَّل x، «🚫 إلغاء المحاولة» تترك الخانة فارغة، وتحتها تقييم الأداء والمشاركة. «حفظ ← التالي»: تلقائي أو يدوي. المعفى والمريض والغائب لا يظهرون. حرف x يظهر في الكشوف والبطاقة.'},
