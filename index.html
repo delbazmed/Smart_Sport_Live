@@ -1529,6 +1529,7 @@ body{max-width:480px;margin:0 auto;display:flex;flex-direction:column;-webkit-fo
       <input type="hidden" id="sg" value="male">
     </div>
     <div class="fld"><label>هاتف ولي الأمر (اختياري)</label><input type="tel" id="sp" placeholder="0555 123 456"></div>
+    <div class="fld"><label>📧 البريد الإلكتروني (اختياري)</label><input type="email" id="sm" placeholder="exemple@gmail.com" dir="ltr" style="text-align:left"></div>
     <div class="fld" id="scls-wrap" style="display:none"><label>🔀 القسم (للتحويل إلى قسم آخر)</label><select id="scls" class="sdrop" style="direction:rtl" onchange="sclsChg()"></select></div>
     <div class="fld" id="sgrp-wrap" style="display:none"><label>👥 الفوج في القسم الجديد</label><select id="sgrp" class="sdrop" style="direction:rtl"></select></div>
     <div id="strn-wrap" style="display:none;font-size:11px;font-weight:700;color:var(--tx3);margin:-4px 0 12px;line-height:1.8"></div>
@@ -1724,11 +1725,23 @@ body{max-width:480px;margin:0 auto;display:flex;flex-direction:column;-webkit-fo
       <button onclick="toolDo('edit')" style="display:flex;align-items:center;gap:12px;width:100%;padding:13px 12px;margin-bottom:8px;border-radius:12px;border:1px solid var(--ln);background:var(--p2);cursor:pointer;font-family:var(--ff);text-align:right"><span style="font-size:20px">✏️</span><span style="flex:1"><span style="display:block;font-size:13px;font-weight:900;color:var(--tx)">تعديل القسم</span><span style="display:block;font-size:10px;color:var(--tx3);font-weight:600">الاسم والمستوى</span></span></button>
       <button onclick="toolDo('inc')" style="display:flex;align-items:center;gap:12px;width:100%;padding:13px 12px;margin-bottom:8px;border-radius:12px;border:1px solid rgba(255,89,89,.35);background:var(--rb);cursor:pointer;font-family:var(--ff);text-align:right"><span style="font-size:20px">⚠️</span><span style="flex:1"><span style="display:block;font-size:13px;font-weight:900;color:var(--tx)">تقرير حادث</span><span style="display:block;font-size:10px;color:var(--tx3);font-weight:600">تسجيل سريع وتقرير للإدارة (PDF · طباعة)</span></span></button>
       <button onclick="toolDo('abs')" style="display:flex;align-items:center;gap:12px;width:100%;padding:13px 12px;margin-bottom:8px;border-radius:12px;border:1px solid var(--ln);background:var(--p2);cursor:pointer;font-family:var(--ff);text-align:right"><span style="font-size:20px">📅</span><span style="flex:1"><span style="display:block;font-size:13px;font-weight:900;color:var(--tx)">غيابات القسم</span><span style="display:block;font-size:10px;color:var(--tx3);font-weight:600">الاسم · تاريخ الغياب · ساعته · نوعه (من جدول التوقيت)</span></span></button>
+      <button onclick="toolDo('honor')" style="display:flex;align-items:center;gap:12px;width:100%;padding:13px 12px;margin-bottom:8px;border-radius:12px;border:1px solid rgba(218,165,32,.45);background:rgba(218,165,32,.1);cursor:pointer;font-family:var(--ff);text-align:right"><span style="font-size:20px">🏆</span><span style="flex:1"><span style="display:block;font-size:13px;font-weight:900;color:var(--gold)">بطاقات التفوق</span><span style="display:block;font-size:10px;color:var(--tx3);font-weight:600">كل متفوقي القسم في مكان واحد · واتساب · بريد · PDF</span></span></button>
       <button onclick="toolDo('del')" style="display:flex;align-items:center;gap:12px;width:100%;padding:13px 12px;margin-bottom:8px;border-radius:12px;border:1px solid var(--ln);background:var(--p2);cursor:pointer;font-family:var(--ff);text-align:right"><span style="font-size:20px">🗑️</span><span style="flex:1"><span style="display:block;font-size:13px;font-weight:900;color:var(--red)">حذف القسم</span><span style="display:block;font-size:10px;color:var(--tx3);font-weight:600">يذهب إلى سلة المحذوفات 30 يوماً</span></span></button>
     </div>
   </div>
 </div>
 
+<div class="ov" id="ov-honor">
+  <div class="ov-box" style="max-width:480px">
+    <div class="ov-hd"><span>🏆 بطاقات التفوق</span><button onclick="closeOv('ov-honor')" class="ov-cl">✕</button></div>
+    <div style="padding:12px 14px">
+      <div style="display:flex;gap:6px;margin-bottom:8px" id="hn-tabs"></div>
+      <div id="hn-sub" style="font-size:11px;font-weight:700;color:var(--tx3);margin-bottom:8px"></div>
+      <div id="hn-body" style="max-height:56vh;overflow-y:auto"></div>
+      <button class="btn btn-fw" id="hn-pdf" onclick="honorPdf()" style="margin-top:10px;background:linear-gradient(135deg,#daa520,#ffd700);color:#1a3a1f">⬇️ تحميل الكل PDF</button>
+    </div>
+  </div>
+</div>
 <div class="ov" id="ov-abc">
   <div class="ov-box" style="max-width:480px">
     <div class="ov-hd"><span>📅 غيابات القسم</span><button onclick="closeOv('ov-abc')" class="ov-cl">✕</button></div>
@@ -3965,7 +3978,7 @@ function mcvUndo(){var h=MCV.hist.pop();if(!h)return;var s=GS(h.sid);if(!s)retur
 function openTools(){var c=GC(S.cid);if(!c)return;try{var _pb=document.querySelector('#ov-tools button[onclick*="toolDo(\'perf\')"]');if(_pb)_pb.style.display=mcCustom()?'none':'flex';}catch(e){}document.getElementById('tools-title').textContent='🧰 أدوات القسم · '+c.name;openOv('ov-tools');}
 function toolDo(k){var cid=S.cid;closeOv('ov-tools');
   if(k==='import')importExcel();else if(k==='tpl')downloadStuTemplate();else if(k==='tg')openTG();else if(k==='grid')openGrid();else if(k==='perf')openPerf();
-  else if(k==='inc')incOpen();else if(k==='abs')openAbsClass(cid);else if(k==='edit')editCls(cid);else if(k==='del')confirmDel('cls',cid,'حذف القسم','سيُحذف القسم وجميع تلاميذه نهائياً');}
+  else if(k==='honor')openHonor(cid);else if(k==='inc')incOpen();else if(k==='abs')openAbsClass(cid);else if(k==='edit')editCls(cid);else if(k==='del')confirmDel('cls',cid,'حذف القسم','سيُحذف القسم وجميع تلاميذه نهائياً');}
 // 🎙️ محلّل الإملاء الصوتي للنتائج (مسافات) + التقدير + الأوامر — عربية (فصحى/دارجة) · فرنسية · إنجليزية
 var VP=(function(){
   function nAr(s){return String(s||'').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[؛،,]/g,function(m){return m==='،'||m===','?' , ':' ';}).toLowerCase();}
@@ -6144,7 +6157,7 @@ function saveCls(){const nm=ssName(document.getElementById('cn').value.trim());c
 function editCls(id){const c=GC(id);document.getElementById('ov-cls-t').textContent='تعديل القسم';document.getElementById('cn').value=c.name;document.getElementById('cl').value=c.level;document.getElementById('ce').value=id;openOv('ov-cls');}
 function delCls(id){snapshot('حذف قسم');const c=GC(id);trashPut({type:'cls',at:Date.now(),cls:JSON.parse(JSON.stringify(c)),students:JSON.parse(JSON.stringify(D.students.filter(s=>s.classId===id)))});D.classes=D.classes.filter(x=>x.id!==id);D.students=D.students.filter(s=>s.classId!==id);if(S.cid===id)S.cid=D.classes[0]?.id||null;if(!D.classes.length&&!D.students.length)D.emptyOk=1;SD();rHome();utoast('🗑️ تم حذف القسم','قسم '+c.name+' — في سلة المحذوفات 30 يوماً');}
 // CRUD STUDENTS
-function openAddStu(){document.getElementById('scls-wrap').style.display='none';document.getElementById('sleft-wrap').style.display='none';document.getElementById('ov-stu-t').textContent='إضافة تلميذ جديد';document.getElementById('sn').value='';document.getElementById('sp').value='';document.getElementById('se').value='';pickG('male');openOv('ov-stu');}
+function openAddStu(){document.getElementById('scls-wrap').style.display='none';document.getElementById('sleft-wrap').style.display='none';document.getElementById('ov-stu-t').textContent='إضافة تلميذ جديد';document.getElementById('sn').value='';document.getElementById('sp').value='';document.getElementById('sm').value='';document.getElementById('se').value='';pickG('male');openOv('ov-stu');}
 // 📱 أرقام هواتف الأولياء: تصحيح تلقائي + تحقق (10 أرقام تبدأ بـ 05/06/07)
 function normPhone(p){
   var s=String(p==null?'':p).replace(/[\s\-\.\(\)\/]/g,'');
@@ -6160,10 +6173,10 @@ async function saveStu(){const nm=ssName(document.getElementById('sn').value.tri
     if(_d&&!(await dlgConfirm({tone:'warn',icon:'👥',title:'اسم مكرر',sub:'يوجد تلميذ بنفس الاسم في هذا القسم',subject:{ini:stuIni(_d.name),name:_d.name,meta:((GC(_d.classId)||{}).name||'')},rows:[['❓','هل هذا تلميذ آخر يحمل نفس الاسم؟']],confirmText:'إضافة على أي حال',cancelText:'مراجعة الاسم'})))return;}
   if(ph){if(phoneOk(ph))ph=normPhone(ph);else if(!(await dlgConfirm({tone:'warn',icon:'📱',title:'رقم الهاتف يبدو غير صحيح',sub:'المتوقع: 10 أرقام تبدأ بـ 05 أو 06 أو 07',rows:[['✍️','<b>المكتوب:</b> <span dir="ltr">'+escA(ph)+'</span>']],confirmText:'حفظ على أي حال',cancelText:'تصحيح الرقم'})))return;}
   snapshot(eid?'تعديل تلميذ':'إضافة تلميذ');
-  if(eid){const s=GS(eid);s.name=nm;s.gender=gn;s.phone=ph;const _nc=document.getElementById('scls');const _to=(document.getElementById('scls-wrap').style.display!=='none'&&_nc)?_nc.value:s.classId;
+  const _em=(document.getElementById('sm').value||'').trim();if(eid){const s=GS(eid);s.name=nm;s.gender=gn;s.phone=ph;if(_em)s.email=_em;else delete s.email;const _nc=document.getElementById('scls');const _to=(document.getElementById('scls-wrap').style.display!=='none'&&_nc)?_nc.value:s.classId;
     if(_to&&_to!==s.classId&&GC(_to)){var _fc=GC(s.classId);if(!s.tr)s.tr=[];s.tr.push({from:s.classId,fromName:_fc?_fc.name:'',to:_to,toName:GC(_to).name,date:todayKey()});var _tg=grpsOfClass(_to);if(_tg.length){var _gv=document.getElementById('sgrp').value;s.grp=_tg.indexOf(_gv)>=0?_gv:_tg[0];}else delete s.grp;s.classId=_to;SD();closeOv('ov-stu');rHome();utoast('🔀 تم تحويل '+nm,'إلى '+GC(_to).name+' — بكل نقاطه وغياباته');return;}
     toast('تم التعديل','تم تحديث بيانات '+nm);}
-  else{const ns={id:'stu'+uid(),classId:S.cid,name:nm,gender:gn,phone:ph,terms:{}};initStu(ns);D.students.push(ns);toast('تمت الإضافة','تم إضافة '+nm);}
+  else{const ns={id:'stu'+uid(),classId:S.cid,name:nm,gender:gn,phone:ph,terms:{}};if(_em)ns.email=_em;initStu(ns);D.students.push(ns);toast('تمت الإضافة','تم إضافة '+nm);}
   SD();closeOv('ov-stu');rHome();}
 function grpsOfClass(cid){var g=[];D.students.forEach(function(x){if(x.classId===cid&&x.grp&&g.indexOf(x.grp)<0)g.push(x.grp);});return g;}
 function sclsChg(){var id=document.getElementById('se').value,s=id&&GS(id),w=document.getElementById('sgrp-wrap'),tw=document.getElementById('strn-wrap');if(!s){w.style.display='none';tw.style.display='none';return;}
@@ -6177,7 +6190,7 @@ function editStu(id){const s=GS(id);
   try{sclsChg();}catch(e){}
   const lw=document.getElementById('sleft-wrap');lw.style.display='block';
   lw.innerHTML=s.left?'<div style="font-size:12px;color:var(--tx3);font-weight:700;margin-bottom:6px">🚪 غادر بتاريخ '+fmtDM(s.left)+' — '+escH(lvText(s))+'</div><div style="display:flex;gap:8px"><button class="btn btn-fw" style="flex:1" onclick="leaveStu(\''+id+'\',true)">✏️ تعديل المغادرة</button><button class="btn btn-g btn-fw" style="flex:1" onclick="unLeaveStu(\''+id+'\')">↩️ إرجاعه</button></div>':'<button class="btn btn-fw" onclick="leaveStu(\''+id+'\')" style="background:var(--p3);border:1px solid var(--ln);color:var(--tx2)">🚪 تسجيل مغادرة التلميذ</button>';
-  document.getElementById('ov-stu-t').textContent='تعديل بيانات التلميذ';document.getElementById('sn').value=s.name;document.getElementById('sp').value=s.phone||'';document.getElementById('se').value=id;pickG(s.gender);openOv('ov-stu');}
+  document.getElementById('ov-stu-t').textContent='تعديل بيانات التلميذ';document.getElementById('sn').value=s.name;document.getElementById('sp').value=s.phone||'';document.getElementById('sm').value=s.email||'';document.getElementById('se').value=id;pickG(s.gender);openOv('ov-stu');}
 // ═══ 🚪 أنواع المغادرة (2.8.0): فئة + مفتاح «بمجلس تأديبي» + ملاحظة + تعديل ═══
 var LV_T={tr:'تحويل عادي',trd:'تحويل بمجلس تأديبي',ex:'فصل عادي',exd:'فصل بمجلس تأديبي',ill:'مرض',drop:'انقطاع عن الدراسة',oth:'حالة أخرى'};
 var LV_ORDER=['tr','trd','ex','exd','ill','drop','oth'];
@@ -9448,6 +9461,7 @@ function generateDigitalDiploma(studentId){
   ctx.fillText('Delbaz_Med',0,0);
   ctx.restore();
   // Show overlay with the certificate
+  if(window._dipCap){window._dipCap(canvas);return;}
   showDiplomaOverlay(canvas,stu.name);
 }
 
@@ -9546,9 +9560,46 @@ function generateTermDiploma(studentId,tk){
   ctx.fillStyle='rgba(218,165,32,.04)';
   ctx.fillText('Delbaz_Med',0,0);
   ctx.restore();
+  if(window._dipCap){window._dipCap(canvas);return;}
   showDiplomaOverlay(canvas,stu.name);
 }
 
+// 🏆 بطاقات التفوق للقسم: قائمة المتفوقين + إرسال كل بطاقة (واتساب/بريد) + PDF للكل
+var HN={cid:null,k:'t1',sent:{}};
+function hnSentKey(){return 'ss_hn_'+HN.cid+'_'+HN.k;}
+function hnLoadSent(){try{HN.sent=JSON.parse(localStorage.getItem(hnSentKey())||'{}')||{};}catch(e){HN.sent={};}}
+function hnMark(sid,ch){HN.sent[sid]=ch;try{localStorage.setItem(hnSentKey(),JSON.stringify(HN.sent));}catch(e){}hnDraw();}
+function dipCanvas(sid,k){var out=null;window._dipCap=function(c){out=c;};try{if(k==='ann')generateDigitalDiploma(sid);else generateTermDiploma(sid,k);}finally{window._dipCap=null;}return out;}
+function hnList(){var c=GC(HN.cid);if(!c)return [];return GSA(HN.cid).filter(function(s){if(s.left)return false;initStu(s);
+  if(HN.k==='ann')return checkDiplomaEligibility(s,c).length>0;var t=s.terms[HN.k];if(!t||t.exempted)return false;var a=calcTerm(t,s.gender,c.level);return a!==null&&a>=15;})
+  .map(function(s){var a=HN.k==='ann'?calcAnnual(s,c):calcTerm(s.terms[HN.k],s.gender,c.level);return {s:s,a:a};}).sort(function(x,y){return y.a-x.a;});}
+function openHonor(cid){HN.cid=cid||S.cid;HN.k=curTermSafe();hnLoadSent();hnDraw();openOv('ov-honor');}
+function hnTab(k){HN.k=k;hnLoadSent();hnDraw();}
+function hnDraw(){var c=GC(HN.cid);var T=[['t1','ف1'],['t2','ف2'],['t3','ف3'],['ann','السنوي']];
+  document.getElementById('hn-tabs').innerHTML=T.map(function(x){var on=HN.k===x[0];return '<button onclick="hnTab(\''+x[0]+'\')" style="flex:1;padding:9px 4px;border-radius:10px;border:1.5px solid '+(on?'var(--gold)':'var(--ln)')+';background:'+(on?'rgba(218,165,32,.15)':'var(--p2)')+';color:'+(on?'var(--gold)':'var(--tx2)')+';font-family:var(--ff);font-size:12px;font-weight:900;cursor:pointer">'+x[1]+'</button>';}).join('');
+  var L=hnList();var ns=L.filter(function(x){return HN.sent[x.s.id];}).length;
+  document.getElementById('hn-sub').textContent=(c?c.name:'')+' · '+L.length+' متفوق'+(HN.k==='ann'?' (شروط الشهادة السنوية)':' (معدل الفصل 15 فأكثر)')+' · أُرسل '+ns+'/'+L.length;
+  document.getElementById('hn-pdf').style.display=L.length?'':'none';
+  if(!L.length){document.getElementById('hn-body').innerHTML='<div style="padding:26px;text-align:center;color:var(--tx3);font-weight:700">لا يوجد متفوقون بعد في '+(HN.k==='ann'?'السنوي':TLB[HN.k])+'</div>';return;}
+  document.getElementById('hn-body').innerHTML=L.map(function(x,i){var s=x.s,sn=HN.sent[s.id];var B=function(ch,lbl,bg,fn){return '<button onclick="'+fn+'(\''+s.id+'\')" style="flex:1;min-width:0;padding:9px 4px;border-radius:9px;border:none;background:'+bg+';color:#fff;font-family:var(--ff);font-size:11px;font-weight:900;cursor:pointer">'+lbl+'</button>';};
+    return '<div style="padding:10px;border:1px solid '+(sn?'rgba(0,217,126,.4)':'var(--ln)')+';background:'+(sn?'rgba(0,217,126,.06)':'var(--p2)')+';border-radius:12px;margin-bottom:8px">'+
+      '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><div style="width:28px;height:28px;border-radius:50%;background:rgba(218,165,32,.18);color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;flex-shrink:0">'+(i+1)+'</div><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+escA(s.name)+'</div><div style="font-size:10px;color:var(--tx3);font-weight:700">'+(s.phone?'📱 ':'')+(s.email?'📧 ':'')+(sn?'<span style="color:var(--g)">✓ أُرسلت ('+(sn==='wa'?'واتساب':sn==='em'?'بريد':'مشاركة')+')</span>':'')+'</div></div><div style="font-family:var(--fn);font-size:20px;font-weight:900;color:var(--gold)">'+fmt(x.a)+'</div></div>'+
+      '<div style="display:flex;gap:6px">'+B('wa','💬 واتساب','linear-gradient(135deg,#25d366,#128c7e)','hnWA')+B('em','📧 بريد','linear-gradient(135deg,#ea4335,#c5221f)','hnEM')+'<button onclick="hnView(\''+s.id+'\')" style="padding:9px 10px;border-radius:9px;border:1px solid var(--ln);background:var(--p3);color:var(--tx2);font-family:var(--ff);font-size:11px;font-weight:900;cursor:pointer">👁️</button></div></div>';}).join('');}
+function hnFile(sid){var s=GS(sid);var cv=dipCanvas(sid,HN.k);if(!cv)return null;return new Promise(function(res){cv.toBlob(function(b){res(new File([b],'شهادة_تفوق_'+s.name.replace(/\s+/g,'_')+'.png',{type:'image/png'}));},'image/png');});}
+function hnTxt(s){return '🏆 شهادة تفوق للتلميذ(ة) '+s.name+' — '+(HN.k==='ann'?'المعدل السنوي':TLB[HN.k])+' — مادة التربية البدنية والرياضية — الأستاذ: '+(D.settings.teacher||'');}
+async function hnShare(sid,ch){var s=GS(sid);var f=await hnFile(sid);if(!f)return;var txt=hnTxt(s);
+  if(ch==='em'&&s.email){try{await navigator.clipboard.writeText(s.email);toast('📧 '+s.email,'نُسخ البريد — الصقه في خانة «إلى»','in',3500);}catch(e){}}
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'🏆 شهادة تفوق — '+s.name,text:txt});hnMark(sid,ch);}catch(e){}return;}
+  var a=document.createElement('a');a.download=f.name;a.href=URL.createObjectURL(f);a.click();
+  if(ch==='wa'){var n=s.phone?waNum(s.phone):'';window.open('https://wa.me/'+n+'?text='+encodeURIComponent(txt),'_blank','noopener');}
+  else window.open('mailto:'+encodeURIComponent(s.email||'')+'?subject='+encodeURIComponent('🏆 شهادة تفوق — '+s.name)+'&body='+encodeURIComponent(txt+'\n\n(الشهادة مرفقة)'),'_blank');
+  hnMark(sid,ch);}
+function hnWA(sid){hnShare(sid,'wa');}
+function hnEM(sid){hnShare(sid,'em');}
+function hnView(sid){var cv=dipCanvas(sid,HN.k);if(cv)showDiplomaOverlay(cv,GS(sid).name);}
+async function honorPdf(){var L=hnList();if(!L.length)return;toast('⏳ تجهيز PDF',L.length+' بطاقة','su',2000);var J=await getJsPDF();var doc=new J({orientation:'landscape',unit:'px',format:[1200,850]});
+  L.forEach(function(x,i){var cv=dipCanvas(x.s.id,HN.k);if(!cv)return;if(i)doc.addPage([1200,850],'landscape');doc.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',0,0,1200,850);});
+  var c=GC(HN.cid);doc.save('بطاقات_التفوق_'+(c?c.name:'').replace(/\s+/g,'_')+'_'+(HN.k==='ann'?'السنوي':TLB[HN.k]).replace(/\s+/g,'_')+'.pdf');toast('✅ تم','بطاقات التفوق في ملف واحد','su',2200);}
 function showDiplomaOverlay(canvas,studentName){
   var dataURL=canvas.toDataURL('image/png');
   window._diplomaDataURL=dataURL;
