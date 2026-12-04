@@ -268,6 +268,10 @@ html.fb-2 input:not([type=checkbox]):not([type=radio]):not([type=range]):not([ty
 html.fb-2 input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=file]):not([type=color]):not([type=submit]):not([type=hidden]):not(.gri):not(#stu-search):not(#gd-q):focus,html.fb-2 select:focus,html.fb-2 textarea:focus{background:var(--fbf)!important;color:var(--tx)!important;border-color:var(--g)!important;box-shadow:0 0 0 3px var(--fbr)}
 html.fb-3 input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=file]):not([type=color]):not([type=submit]):not([type=hidden]):not(.gri):not(#stu-search):not(#gd-q),html.fb-3 select,html.fb-3 textarea{background:transparent!important;border:0!important;border-bottom:2px solid var(--fbd)!important;border-radius:0!important}
 html.fb-3 input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=file]):not([type=color]):not([type=submit]):not([type=hidden]):not(.gri):not(#stu-search):not(#gd-q):focus,html.fb-3 select:focus,html.fb-3 textarea:focus{border-bottom-color:var(--g)!important;background:linear-gradient(to top,var(--fbt),transparent 85%)!important}
+.gb-row{display:flex;gap:6px;align-items:stretch;padding:8px 0;border-bottom:1px dashed var(--ln)}
+.gb-f{width:62px;display:flex;flex-direction:column;align-items:center;gap:2px}.gb-f input{width:100%;text-align:center;font-weight:900;font-size:15px;padding:8px 4px;border:1.5px solid var(--ln);border-radius:10px;background:var(--bg2,#fff);color:inherit}.gb-f input:disabled{opacity:.6}.gb-f small{font-size:10px;color:var(--tx3);font-weight:700}
+.gb-t{flex:1;display:flex;flex-direction:column;gap:4px}.gb-t input{width:100%;padding:7px 9px;border:1.5px solid var(--ln);border-radius:10px;font-size:13px;font-weight:700;background:var(--bg2,#fff);color:inherit}.gb-t input:first-child{font-weight:900;color:var(--pr,#2563eb)}
+.gb-x{width:36px;border:none;background:none;font-size:16px;cursor:pointer}.gb-x:disabled{opacity:.25}
 </style>
 <script defer src="lib/xlsx.full.min.js"></script>
 <script defer src="lib/jspdf.umd.min.js"></script>
@@ -1317,6 +1321,13 @@ body{max-width:480px;margin:0 auto;display:flex;flex-direction:column;-webkit-fo
       </div>
     </div>
     </div></div>
+    <div class="sg" id="sg-gb"><button class="sgh" onclick="sgToggle('gb')"><span class="sgi">📋</span><span class="sgt"><b>التقدير والإرشادات</b><small>الكشوف الفصلية · السنوي · Excel</small></span><span class="sga">▸</span></button><div class="sgb">
+    <div class="setsec"><div class="setc">
+      <div style="font-size:11px;color:var(--tx3);font-weight:600;margin-bottom:6px">لكل مجال: بداية المعدل، التقدير، والإرشاد. التعديل يظهر فوراً في كل الكشوف وExcel.</div>
+      <div id="gb-tbl"></div>
+      <div style="display:flex;gap:6px;margin-top:10px"><button class="btn" style="flex:1;justify-content:center" onclick="gbAdd()">➕ مجال</button><button class="btn" style="flex:1;justify-content:center" onclick="gbPreset('s')">✨ المقترح</button><button class="btn" style="flex:1;justify-content:center" onclick="gbPreset('d')">↩️ الافتراضي</button></div>
+    </div></div>
+    </div></div>
     <div class="sg" id="sg-app"><button class="sgh" onclick="sgToggle('app')"><span class="sgi">🎨</span><span class="sgt"><b>المظهر والاستعمال</b><small>الخط · الخلفية · إبقاء الشاشة مضيئة</small></span><span class="sga">▸</span></button><div class="sgb">
     <div class="setsec">
       <div class="ey" style="margin-bottom:12px">📱 الاستعمال في الساحة</div>
@@ -1471,7 +1482,7 @@ body{max-width:480px;margin:0 auto;display:flex;flex-direction:column;-webkit-fo
         <div class="ail">التطبيق الاحترافي لأساتذة التربية البدنية والرياضية</div>
         <div style="height:14px"></div>
         <div class="ail">المطور: <strong style="color:var(--g)">Delbaz_Med</strong></div>
-        <div class="ail">الإصدار: <strong style="color:var(--gold)">2.24.0 · 2 ديسمبر 2026</strong></div>
+        <div class="ail">الإصدار: <strong style="color:var(--gold)">2.25.0 · 4 ديسمبر 2026</strong></div>
         <button onclick="showWhatsNewModal(true)" style="margin-top:10px;padding:9px 16px;border-radius:10px;border:1px solid var(--ln);background:var(--p3);color:var(--tx);font-family:var(--ff);font-size:12px;font-weight:800;cursor:pointer">📜 سجل التغييرات</button>
         <div class="ail" style="margin-top:8px">EPS · DZ · 2026</div>
       </div>
@@ -6059,7 +6070,7 @@ function toggleApp(){var b=document.getElementById('app-body'),a=document.getEle
 function ftSave(o){try{localStorage.setItem('ss_font',JSON.stringify(o));}catch(e){}ftApply();rFont();}
 function ftSet(k){var o=ftGet();o.f=k;ftSave(o);toast('🔤 الخط',FTS[k].n,'su',1600);}
 function ftScope(s){var o=ftGet();o.s=s;ftSave(o);}
-function rSettings(){try{rFont();}catch(e){}try{rTst();}catch(e){}document.getElementById('st-tc').value=D.settings.teacher||'';document.getElementById('st-sc').value=D.settings.school||'';document.getElementById('st-yr').value=D.settings.year||'';document.getElementById('st-pr').value=D.settings.principal||'';document.getElementById('st-dr').value=D.settings.director||'';document.getElementById('st-co').value=D.settings.counselor||'';document.getElementById('st-wi').value=wilayaName();document.getElementById('st-bu').value=bursarName();var sit=document.getElementById('sync-ind-tgl');if(sit)sit.className='tgl'+(localStorage.getItem('ss_syncIndicatorOff')==='1'?'':' on');var wt=document.getElementById('wake-tgl');if(wt)wt.className='tgl'+(wakeOn()?' on':'');rTrash();rSlots();try{bkDraw();}catch(e){}try{ttsDraw();}catch(e){}try{hlDraw();}catch(e){}}
+function rSettings(){try{rFont();}catch(e){}try{rTst();}catch(e){}try{rGb();}catch(e){}document.getElementById('st-tc').value=D.settings.teacher||'';document.getElementById('st-sc').value=D.settings.school||'';document.getElementById('st-yr').value=D.settings.year||'';document.getElementById('st-pr').value=D.settings.principal||'';document.getElementById('st-dr').value=D.settings.director||'';document.getElementById('st-co').value=D.settings.counselor||'';document.getElementById('st-wi').value=wilayaName();document.getElementById('st-bu').value=bursarName();var sit=document.getElementById('sync-ind-tgl');if(sit)sit.className='tgl'+(localStorage.getItem('ss_syncIndicatorOff')==='1'?'':' on');var wt=document.getElementById('wake-tgl');if(wt)wt.className='tgl'+(wakeOn()?' on':'');rTrash();rSlots();try{bkDraw();}catch(e){}try{ttsDraw();}catch(e){}try{hlDraw();}catch(e){}}
 function saveSettings(){D.settings.teacher=ssName(document.getElementById('st-tc').value.trim());D.settings.school=ssName(document.getElementById('st-sc').value.trim());D.settings.year=ssName(document.getElementById('st-yr').value.trim())||'2025-2026';D.settings.principal=ssName(document.getElementById('st-pr').value.trim());D.settings.director=ssName(document.getElementById('st-dr').value.trim());D.settings.counselor=ssName(document.getElementById('st-co').value.trim());D.settings.wilaya=ssName(document.getElementById('st-wi').value.trim());D.settings.bursar=ssName(document.getElementById('st-bu').value.trim());try{var _h=invD().hdr;_h.dir=D.settings.wilaya;_h.econ=D.settings.bursar;}catch(e){}SD();toast('تم الحفظ','تم حفظ المعلومات الشخصية');}
 
 // ═══════════════════════════════════════════════════════
@@ -7023,7 +7034,10 @@ var FAQ=[
   a:'<ol><li>تغيير عدد الحصص أو القيم يغيّر طريقة احتساب النقاط المسجَّلة.</li><li>الفصول المقفلة 🔒 لا تتأثر.</li><li>الأفضل: ضبط المعايير قبل بدء الرصد.</li></ol>',
   img:[]},
  {id:'f76',s:10,q:'ما معنى ألوان المعدلات والتقديرات؟',kw:'الوان المعدلات تقدير ممتاز جيد جدا مقبول ضعيف couleurs',
-  a:'<ol><li>أخضر من 16 · ذهبي من 12 · أزرق من 10 · أحمر دون ذلك.</li><li>ممتاز 18+ · جيد جداً 14–18 · جيد 12–14 · مقبول 10–12 · ضعيف دون 10.</li></ol>',
+  a:'<ol><li>أخضر من 16 · ذهبي من 12 · أزرق من 10 · أحمر دون ذلك.</li><li>التقدير والإرشاد في الكشوف حسب جدولك في <b>⚙️ الإعدادات ← 📋 التقدير والإرشادات</b>.</li></ol>',
+  img:[]},
+ {id:'f100',s:10,q:'كيف أغيّر التقدير والإرشادات في الكشوف؟',kw:'تقدير ارشادات ارشاد ملاحظة appreciation ممتاز جيد حسن متوسط ضعيف حدود المعدل جدول',
+  a:'<ol><li><b>⚙️ الإعدادات</b> ← <b>📋 التقدير والإرشادات</b>.</li><li>لكل مجال: <b>بداية المعدل</b> (المجال يمتد حتى بداية المجال التالي)، <b>التقدير</b>، و<b>الإرشاد</b>. اكتب في الخانة مباشرة.</li><li><b>➕ مجال</b> لإضافة مجال، و🗑️ لحذفه.</li><li><b>✨ المقترح</b>: 7 مجالات جاهزة (ضعيف · دون المتوسط · متوسط · حسن · جيد · جيد جداً · ممتاز).</li><li><b>↩️ الافتراضي</b>: يرجع الجدول القديم.</li><li>التغيير يظهر فوراً في الكشف الفصلي والسنوي والبطاقات وExcel.</li></ol>',
   img:[]},
  {id:'f77',s:17,q:'كيف أطبع الكشف السنوي؟',kw:'الكشف السنوي annuel bilan طباعة',
   a:'<ol><li><b>📊 كشوف وإحصاء</b> ← <b>📋 كشوف شاملة</b>.</li><li><b>📋 كشف السنوي — القسم الحالي</b> أو كل الأقسام أو Excel.</li></ol>',
@@ -7227,15 +7241,23 @@ function saveActSelInline(){
 // GRADE SHEET EXPORT
 
 // GRADE INFO (rating + advice)
+// 📋 جدول التقدير والإرشادات (قابل للتعديل من الإعدادات)
+var GB_DEF=[{f:0,g:'دون المتوسط',a:'عليك بمضاعفة جهودك'},{f:10,g:'حسن',a:'حاول أكثر'},{f:13,g:'جيد',a:'أحسنت، واصل'},{f:15,g:'جيد جداً',a:'ممتاز، واصل'},{f:17,g:'ممتاز',a:'ممتاز، واصل'}];
+var GB_SUG=[{f:0,g:'ضعيف',a:'ضاعف جهدك وواظب'},{f:8,g:'دون المتوسط',a:'اجتهد أكثر لتحسين مستواك'},{f:10,g:'متوسط',a:'نتائج مقبولة، بإمكانك الأفضل'},{f:12,g:'حسن',a:'عمل حسن، واصل التحسن'},{f:14,g:'جيد',a:'عمل جيد، واصل'},{f:16,g:'جيد جداً',a:'نتائج جيدة جداً، حافظ عليها'},{f:18,g:'ممتاز',a:'ممتاز، واصل التألق'}];
+function gbGet(){var b=D&&D.settings&&D.settings.gBands;if(!Array.isArray(b)||!b.length)b=GB_DEF;return b.slice().sort(function(x,y){return x.f-y.f;});}
+function gbSave(b){b=b.filter(function(x){return x&&!isNaN(x.f);}).sort(function(x,y){return x.f-y.f;});if(b.length)b[0].f=0;D.settings.gBands=b;SD();rGb();}
+function gbEdit(i,k,v){var b=gbGet().map(function(x){return{f:x.f,g:x.g,a:x.a};});if(!b[i])return;if(k==='f'){var n=parseFloat(String(v).replace(',','.'));if(isNaN(n)||n<0||n>20){rGb();toast('⚠️','الحد بين 0 و 20','wa',1600);return;}b[i].f=n;}else b[i][k]=String(v).trim();gbSave(b);}
+function gbAdd(){var b=gbGet().map(function(x){return{f:x.f,g:x.g,a:x.a};});var l=b[b.length-1];var f=Math.min(20,(l?l.f:0)+1);b.push({f:f,g:'',a:''});gbSave(b);}
+async function gbDel(i){var b=gbGet();if(b.length<=1)return;var ok=await dlgConfirm({tone:'danger',icon:'🗑️',title:'حذف المجال؟',sub:(b[i].g||'')+' — من '+b[i].f,confirmText:'حذف'});if(!ok)return;b=b.map(function(x){return{f:x.f,g:x.g,a:x.a};});b.splice(i,1);gbSave(b);}
+async function gbPreset(k){var ok=await dlgConfirm({icon:k==='s'?'✨':'↩️',title:k==='s'?'تطبيق الجدول المقترح؟':'الرجوع للجدول الافتراضي؟',sub:'يُستبدل جدولك الحالي',confirmText:'تطبيق'});if(!ok)return;if(k==='s')gbSave(JSON.parse(JSON.stringify(GB_SUG)));else{delete D.settings.gBands;SD();rGb();}toast('📋','تم تحديث الجدول','su',1500);}
+function rGb(){var w=document.getElementById('gb-tbl');if(!w)return;var b=gbGet();
+  w.innerHTML=b.map(function(x,i){var to=b[i+1]?(b[i+1].f):20;return '<div class="gb-row"><div class="gb-f"><input inputmode="decimal" value="'+x.f+'" '+(i===0?'disabled':'')+' onchange="gbEdit('+i+',\'f\',this.value)"><small>'+(b[i+1]?'إلى &lt; '+to:'إلى 20')+'</small></div><div class="gb-t"><input value="'+escH(x.g)+'" placeholder="التقدير" onchange="gbEdit('+i+',\'g\',this.value)"><input value="'+escH(x.a)+'" placeholder="الإرشاد" onchange="gbEdit('+i+',\'a\',this.value)"></div><button class="gb-x" onclick="gbDel('+i+')" '+(b.length<=1?'disabled':'')+'>🗑️</button></div>';}).join('');}
 function gradeInfo(avg){
   if(avg===null||avg===undefined)return{g:'—',a:'—'};
   const n=parseFloat(avg);
   if(isNaN(n))return{g:'—',a:'—'};
-  if(n<10)return{g:'دون المتوسط',a:'عليك بمضاعفة جهودك'};
-  if(n<13)return{g:'حسن',a:'حاول أكثر'};
-  if(n<15)return{g:'جيد',a:'أحسنت، واصل'};
-  if(n<=16.99)return{g:'جيد جداً',a:'ممتاز، واصل'};
-  return{g:'ممتاز',a:'ممتاز، واصل'};
+  var B=gbGet(),r=B[0];for(var i=0;i<B.length;i++){if(n>=B[i].f)r=B[i];}
+  return{g:r.g||'—',a:r.a||'—'};
 }
 
 // EXCEL EXPORT — ALL CLASSES ALL TERMS
@@ -10998,9 +11020,10 @@ function invBillRe(i){var f=invD().bills[i];if(!f)return;invBillOut({sup:f.sup,n
 function invBillRm(i){var v=invD(),f=v.bills[i];if(!f)return;dlgConfirm({icon:'🗑️',tone:'red',title:'حذف الفاتورة من الأرشيف؟',subject:{ini:'🧾',name:'فاتورة '+(f.no||''),meta:f.sup||''},sub:'لا يُعدَّل المخزن؛ الكميات المُدخلة تبقى فيه.',confirmText:'حذف'}).then(function(ok){if(!ok)return;snapshot('حذف فاتورة');v.bills.splice(i,1);SD();invBills();});}
 
 var CHANGELOG = {
-  version: '2.24.0',
-  date: '2 ديسمبر 2026',
+  version: '2.25.0',
+  date: '4 ديسمبر 2026',
   items: [
+    {ic:'📋', t:'التقدير والإرشادات', d:'في «⚙️ الإعدادات ← 📋 التقدير والإرشادات»: عدّل حدود المعدلات والتقدير والإرشاد لكل مجال، أضف مجالاً أو احذفه، أو طبّق «✨ المقترح» (7 مجالات من ضعيف إلى ممتاز). يظهر في كل الكشوف وExcel، و«↩️ الافتراضي» يرجع للجدول القديم.'},
     {ic:'🏆', t:'بطاقات التفوق للقسم', d:'في «🧰 أدوات القسم»: كل متفوقي القسم (ف1/ف2/ف3/السنوي) في شاشة واحدة، وأمام كل تلميذ «💬 واتساب» و«📧 بريد» لإرسال بطاقته، مع علامة ✓ بعد الإرسال، و«⬇️ تحميل الكل PDF». وخانة جديدة للبريد الإلكتروني في بيانات التلميذ.'},
     {ic:'🚫', t:'غائب يوم الفرض أو الاختبار', d:'زر «🚫 غائب يوم الاختبار» في شاشة التقييم: بدون مبرر أو منقطع = 00 في الكشف والمعدل، بمبرر = فارغة حتى الاستدراك. إدخال نتيجة التلميذ لاحقاً يُلغي الحالة. الغائب لا يظهر في الكرونو ولوحة القياس والتنقيط الجماعي.'},
     {ic:'👥', t:'التنقيط الجماعي', d:'لا يظهر فيه المعفى ولا الغائب ولا المريض في حصة اليوم.'},
