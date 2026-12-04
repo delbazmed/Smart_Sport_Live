@@ -1915,7 +1915,7 @@ body{max-width:480px;margin:0 auto;display:flex;flex-direction:column;-webkit-fo
       <button id="ov-share-btn" onclick="shareCardImage()" style="display:none;flex:1;padding:10px 4px;background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;border:none;border-radius:10px;font-family:var(--ff);font-size:12px;font-weight:800;cursor:pointer">📤 صورة</button>
       <button id="ov-inc-edit" onclick="incEditFromPreview()" style="display:none;flex:.9;padding:10px 4px;background:linear-gradient(135deg,#b07800,#f5b932);color:#1a1200;border:none;border-radius:10px;font-family:var(--ff);font-size:12px;font-weight:800;cursor:pointer">✏️ تعديل</button>
       <button id="ov-pdf-btn" onclick="downloadPdf()" style="flex:1.2;padding:10px 4px;background:linear-gradient(135deg,#c0392b,#e74c3c);color:#fff;border:none;border-radius:10px;font-family:var(--ff);font-size:12px;font-weight:800;cursor:pointer">⬇️ تحميل PDF</button>
-      <button onclick="window.frames['pdfFrame'].print()" style="flex:1;padding:10px 4px;background:var(--g);color:#04140a;border:none;border-radius:10px;font-family:var(--ff);font-size:12px;font-weight:800;cursor:pointer">🖨️ طباعة</button>
+      <button onclick="sheetPrint()" style="flex:1;padding:10px 4px;background:var(--g);color:#04140a;border:none;border-radius:10px;font-family:var(--ff);font-size:12px;font-weight:800;cursor:pointer">🖨️ طباعة</button>
       <button onclick="closeIframeOv()" style="flex:.8;padding:10px 4px;background:rgba(255,255,255,.12);color:#fff;border:none;border-radius:10px;font-family:var(--ff);font-size:12px;font-weight:800;cursor:pointer">✕ إغلاق</button>
     </div>
   </div>
@@ -4342,9 +4342,10 @@ function pdfVertHeads(cdoc){try{[].forEach.call(cdoc.querySelectorAll('th.thv sp
 function pdfFixClone(cdoc){pdfVertHeads(cdoc);try{pdfArabicFix(cdoc.body);}catch(e){}try{var wms=[].slice.call(cdoc.querySelectorAll('.watermark'));if(!wms.length)return;
   wms.forEach(function(w){if(w.closest&&w.closest('.page'))w.style.position='absolute';});
   if(!(wms[0].closest&&wms[0].closest('.page'))){[].slice.call(cdoc.querySelectorAll('.card')).forEach(function(cd){cd.style.position='relative';var w=wms[0].cloneNode(true);w.style.position='absolute';cd.appendChild(w);});}}catch(e){}}
-function pdfAddCanvas(pdf,jsP,cv,rowB){
+function pdfAddCanvas(pdf,jsP,cv,rowB,one){
   var M=8,asp=cv.width/cv.height;var orient=asp>1.6?'l':'p';
   var pw=orient==='l'?297:210,ph=orient==='l'?210:297;var uw=pw-2*M,uh=ph-2*M;var mmPx=uw/cv.width;
+  if(one)mmPx=Math.min(uw/cv.width,uh/cv.height); // الكشوف والتقارير والبطاقات: كل ورقة في صفحة واحدة مهما طالت
   if(cv.height*mmPx>uh&&cv.height*mmPx<=uh*1.12)mmPx=uh/cv.height; // تجاوز طفيف: تصغير قليل ليبقى في صفحة واحدة
   var sliceH=Math.floor(uh/mmPx);
   var cuts=[],y0=0;
@@ -4378,7 +4379,7 @@ async function downloadPdf(opt){
       var cv=await html2canvas(targets[i],{scale:2,backgroundColor:'#ffffff',logging:false,windowWidth:980,
         onclone:function(cdoc,el){pdfFixClone(cdoc);try{var base=el.getBoundingClientRect().top;[].slice.call(el.querySelectorAll((opt&&opt.rows)||'tr,.sec,.step,li,h2,h3,.grp')).forEach(function(n){rowB.push(Math.round((n.getBoundingClientRect().bottom-base)*2));});}catch(x){}}});
       rowB.sort(function(a,b){return a-b;});
-      pdf=pdfAddCanvas(pdf,jsP,cv,rowB);cv.width=cv.height=0;
+      pdf=pdfAddCanvas(pdf,jsP,cv,rowB,!opt);cv.width=cv.height=0;
     }
     var blob=pdf.output('blob');var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();a.remove();
     setTimeout(function(){try{URL.revokeObjectURL(a.href);}catch(e){}},4000);
@@ -7605,6 +7606,13 @@ async function tstClear(){if(!D.settings.tStamp&&!D.settings.tSig)return;var ok=
 function rTst(){var p=document.getElementById('tst-prev');if(!p)return;var m=D.settings.tMark;p.innerHTML=m?'<img src="'+m+'" style="height:140px;'+(D.settings.tMarkOn?'':'opacity:.35;filter:grayscale(1)')+'">':'لا ختم ولا إمضاء بعد';var cb=document.getElementById('tst-on');if(cb){cb.checked=!!D.settings.tMarkOn;cb.disabled=!m;}}
 function tstApply(doc){try{if(!doc||!D.settings.tMarkOn||!D.settings.tMark)return;doc.querySelectorAll('.sig-box').forEach(function(b){if(b.dataset.tst)return;var t=(b.firstElementChild&&b.firstElementChild.textContent)||'';if(t.indexOf('أستاذ التربية البدنية')<0)return;b.dataset.tst='1';
   var im=doc.createElement('img');im.src=D.settings.tMark;im.alt='';im.style.cssText='display:block;height:88px;width:88px;margin:2px auto -34px;position:relative;z-index:1;pointer-events:none';var ln=b.querySelector('.sig-line');if(ln)b.insertBefore(im,ln);else b.appendChild(im);});}catch(e){}}
+// 🖨️ طباعة الكشف في صفحة واحدة مهما طال: تصغير كل ورقة (.page/.card) لتسع A4 (190×277مم ≈ 718×1047px)
+function sheetFit(doc){var T=[].slice.call(doc.querySelectorAll('.page'));if(!T.length)T=[doc.body];
+  T.forEach(function(el){el.style.zoom='';var ow=el.style.width,omw=el.style.maxWidth;el.style.width='718px';el.style.maxWidth='718px';var h=el.scrollHeight,w=el.scrollWidth;el.style.width=ow;el.style.maxWidth=omw;
+    var land=w>h*1.6;var H=land?660:990,W=land?1047:718;var z=Math.min(1,H/h,W/Math.max(w,1));if(z<0.999){el.style.zoom=z.toFixed(3);el.dataset.fitz='1';}});return T.length;}
+function sheetUnfit(doc){[].slice.call(doc.querySelectorAll('[data-fitz]')).forEach(function(el){el.style.zoom='';delete el.dataset.fitz;});}
+function sheetPrint(){var f=document.getElementById('pdfFrame');var w=f&&f.contentWindow,doc=f&&f.contentDocument;if(!w||!doc)return;
+  try{sheetFit(doc);w.addEventListener('afterprint',function(){sheetUnfit(doc);},{once:true});}catch(e){}w.focus();w.print();}
 // ⊘ المعفى في الكشوف: إكمال خانات السطر حتى آخر عمود مثل باقي التلاميذ
 function fixExRows(doc){try{if(!doc)return;var W=function(tr){var n=0;for(var i=0;i<tr.cells.length;i++)n+=tr.cells[i].colSpan||1;return n;};
   var isEx=function(tr){for(var i=0;i<tr.cells.length;i++){var c=tr.cells[i];if((c.colSpan||1)>1&&(c.classList.contains('exempt-cell')||c.textContent.trim()==='معفى'))return true;}return false;};
