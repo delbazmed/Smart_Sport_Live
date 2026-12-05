@@ -3388,7 +3388,7 @@ function printTM(){
       return '<div class="grp"><div class="gh">'+gr.name+(TM.mode==='levels'?' <span class="rg">(من '+gr.min+' إلى '+gr.max+')</span>':'')+' · '+mem.length+'</div><ol>'+mem.map(function(s){return '<li>'+(TM.mode==='teams'&&roleMark(s)?roleMark(s)+' ':'')+s.name+(TM.mode==='teams'&&s.captain?' <b>(القائد)</b>':'')+(TM.mode==='teams'&&s.equipment?' <b>(مسؤول العتاد)</b>':'')+'</li>';}).join('')+'</ol></div>';}).join('');
     return '<div class="sec"><div class="st">'+(g==='male'?'👦 الذكور':'👧 الإناث')+'</div><div class="wrap">'+body+'</div></div>';};
   var secs=sect('male')+sect('female');TM.g=saveG;
-  var html='<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="UTF-8"><title>'+title+'</title><style>@page{size:A4;margin:10mm}body{font-family:Arial,sans-serif;direction:rtl;margin:0;padding:0;color:#111}.hdr{background:#1a6b3a;color:#fff;padding:10px 14px;border-radius:8px;display:flex;justify-content:space-between;-webkit-print-color-adjust:exact;print-color-adjust:exact}.hdr h1{font-size:15px;margin:0}.sec{margin-top:10px}.st{font-size:13px;font-weight:900;color:#1a6b3a;border-bottom:2px solid #1a6b3a;padding-bottom:3px;margin-bottom:6px}.wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.grp{border:1.3px solid #1a6b3a;border-radius:8px;padding:5px 8px;break-inside:avoid;page-break-inside:avoid}.gh{font-weight:900;color:#1a6b3a;font-size:12px;margin-bottom:2px}.rg{font-weight:600;color:#555;font-size:10px}ol{margin:0;padding-right:16px;font-size:11px;line-height:1.45}.ft{margin-top:10px;font-size:10px;color:#777;text-align:center}</style></head><body><div class="hdr"><div><h1>'+title+'</h1><div style="font-size:11px;opacity:.85">'+cls.name+' · '+LVL[cls.level]+'</div></div><div style="font-size:11px;text-align:left">'+sch+'<br>'+yr+'</div></div>'+(secs||'<div style="margin-top:14px">لا توجد مجموعات</div>')+'<div class="ft">أستاذ التربية البدنية: '+tc+' · Smart_Sport</div></body></html>';
+  var html='<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="UTF-8"><title>'+title+'</title><style>@page{size:A4;margin:10mm}body{font-family:Arial,sans-serif;direction:rtl;margin:0;padding:0;color:#111}.hdr{background:#1a6b3a;color:#fff;padding:10px 14px;border-radius:8px;display:flex;justify-content:space-between;-webkit-print-color-adjust:exact;print-color-adjust:exact}.hdr h1{font-size:15px;margin:0}.sec{margin-top:10px}.st{font-size:13px;font-weight:900;color:#1a6b3a;border-bottom:2px solid #1a6b3a;padding-bottom:3px;margin-bottom:6px}.wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.grp{border:1.3px solid #1a6b3a;border-radius:8px;padding:5px 8px;break-inside:avoid;page-break-inside:avoid}.gh{font-weight:900;color:#1a6b3a;font-size:12px;margin-bottom:2px}.rg{font-weight:600;color:#555;font-size:10px}ol{margin:0;padding-right:16px;font-size:11px;line-height:1.45}.ft{margin-top:10px;font-size:10px;color:#777;text-align:center}.fs{display:flex;justify-content:space-between;margin-top:16px;padding-top:8px;border-top:1px solid #ccc}.sg{text-align:center;font-size:12px;color:#222}.ln{border-top:1px solid #333;width:120px;margin:24px auto 4px}</style></head><body><div class="hdr"><div><h1>'+title+'</h1><div style="font-size:11px;opacity:.85">'+cls.name+' · '+LVL[cls.level]+'</div></div><div style="font-size:11px;text-align:left">'+sch+'<br>'+yr+'</div></div>'+(secs||'<div style="margin-top:14px">لا توجد مجموعات</div>')+'<div class="fs"><div class="sg">أستاذ التربية البدنية<br>'+tc+'<div class="ln"></div></div><div class="sg">المدير<br>'+((typeof dirName==='function'&&dirName())||'')+'<div class="ln"></div></div></div><div class="ft">Smart_Sport</div></body></html>';
   document.getElementById('ov-iframe-title').textContent='🤝 '+title+' · الذكور والإناث';document.getElementById('ov-iframe').style.display='flex';document.getElementById('pdfFrame').srcdoc=html;
 }
 // ═══════════════════════════════════════════════════════
@@ -4573,10 +4573,16 @@ function evaAutoFromTest(){
     ['t1','t2','t3'].forEach(function(tk){var t=s.terms[tk];if(!t||t.exempted||!t.actF||!AF[t.actF]||!t.test||!t.test.tr)return;
       var b=bestTrial(t.test.tr,t.actF);if(b===null||!(b>0))return;var ak=t.actF;
       if(bestBy[ak]===undefined)bestBy[ak]=b;else bestBy[ak]=AF[ak].t==='time'?Math.min(bestBy[ak],b):Math.max(bestBy[ak],b);});
-    Object.keys(bestBy).forEach(function(ak){var e=evaOf(s,ak);var b=evaRound(bestBy[ak]);
+    Object.keys(bestBy).forEach(function(ak){var e=evaOf(s,ak);var b=evaRound(bestBy[ak]);var isT=AF[ak].t==='time';
+      // إصلاح: أرقام ناقصة التقطت أثناء الكتابة (1 ثم 11 ثم 11.06) — تُحذف إن كانت بداية نتيجة الاختبار
+      if(isT&&e.acT===b&&Array.isArray(e.ach)){var bs=String(b);var cl=e.ach.filter(function(x){return !(typeof x==='number'&&x>0&&x<b&&bs.indexOf(String(x))===0);});
+        if(cl.length!==e.ach.length){if(cl.indexOf(b)<0)cl.push(b);e.ach=cl;e.ac=evaCalc(ak,cl);ch=true;}return;}
       if(e.acT===b)return; // نفس نتيجة الاختبار سبق ترحيلها (التعديل اليدوي بعدها يبقى)
-      var isT=AF[ak].t==='time';var cur=e.ac;
-      if(typeof cur!=='number'||(isT?b<cur:b>cur)){evaPush(s,ak,'ac',b);if(s.classId)evaEnsureDate(s.classId,ak,'ac');}
+      var cur=e.ac;var fromTest=typeof cur!=='number'||cur===e.acT;
+      if(fromTest||(isT?b<cur:b>cur)){
+        // النتيجة المرحَّلة سابقاً من الاختبار تُستبدل بالجديدة (لا تبقى قيمة قديمة أو ناقصة)
+        if(typeof e.acT==='number')e.ach=(e.ach||[]).filter(function(x){return x!==e.acT;});
+        evaPush(s,ak,'ac',b);if(s.classId)evaEnsureDate(s.classId,ak,'ac');}
       e.acT=b;ch=true;});});
   return ch;}
 // ⏳ عدد الحصص المتبقية في الفصل (0 = مكتمل أو الفصل مقفل) — يُستعمل لعلامة «مؤقت» على مجموع المراقبة
@@ -7626,8 +7632,11 @@ async function tstPick(k,inp){var f=inp.files&&inp.files[0];inp.value='';if(!f)r
 function tstToggle(on){D.settings.tMarkOn=!!on;SD();rTst();}
 async function tstClear(){if(!D.settings.tStamp&&!D.settings.tSig)return;var ok=await dlgConfirm({tone:'danger',icon:'🗑️',title:'حذف الختم والإمضاء؟',sub:'تُزال الصورتان من الكشوف',confirmText:'حذف'});if(!ok)return;delete D.settings.tStamp;delete D.settings.tSig;delete D.settings.tMark;SD();rTst();}
 function rTst(){var p=document.getElementById('tst-prev');if(!p)return;var m=D.settings.tMark;p.innerHTML=m?'<img src="'+m+'" style="height:140px;'+(D.settings.tMarkOn?'':'opacity:.35;filter:grayscale(1)')+'">':'لا ختم ولا إمضاء بعد';var cb=document.getElementById('tst-on');if(cb){cb.checked=!!D.settings.tMarkOn;cb.disabled=!m;}}
-function tstApply(doc){try{if(!doc||!D.settings.tMarkOn||!D.settings.tMark)return;doc.querySelectorAll('.sig-box').forEach(function(b){if(b.dataset.tst)return;var t=(b.firstElementChild&&b.firstElementChild.textContent)||'';if(t.indexOf('أستاذ التربية البدنية')<0)return;b.dataset.tst='1';
-  var im=doc.createElement('img');im.src=D.settings.tMark;im.alt='';im.style.cssText='display:block;height:88px;width:88px;margin:2px auto -34px;position:relative;z-index:1;pointer-events:none';var ln=b.querySelector('.sig-line');if(ln)b.insertBefore(im,ln);else b.appendChild(im);});}catch(e){}}
+function tstApply(doc){try{if(!doc||!D.settings.tMarkOn||!D.settings.tMark)return;
+  // كل خانات الإمضاء: .sig-box (الكشوف) · .sig (البطاقات والتقارير) · .iv-sg (العتاد) · .sg (المقارنات) — خانة الأستاذ فقط
+  doc.querySelectorAll('.sig-box,.sig,.iv-sg,.sg').forEach(function(b){if(b.dataset.tst)return;var f=b.firstElementChild;var t=((f&&f.tagName!=='DIV'?'':(f&&f.textContent))||b.textContent||'').trim();
+    if(!/^(أستاذ التربية البدنية|الأستاذ المنسق)/.test(t))return;b.dataset.tst='1';
+    var im=doc.createElement('img');im.src=D.settings.tMark;im.alt='';im.style.cssText='display:block;height:88px;width:88px;margin:2px auto -34px;position:relative;z-index:1;pointer-events:none';var ln=b.querySelector('.sig-line,.sl,.ln');if(ln)b.insertBefore(im,ln);else b.appendChild(im);});}catch(e){}}
 // 🖨️ طباعة الكشف في صفحة واحدة مهما طال: تصغير كل ورقة (.page/.card) لتسع A4 (190×277مم ≈ 718×1047px)
 function sheetFit(doc){var T=[].slice.call(doc.querySelectorAll('.page'));if(!T.length)T=[doc.body];
   T.forEach(function(el){el.style.zoom='';var ow=el.style.width,omw=el.style.maxWidth;el.style.width='718px';el.style.maxWidth='718px';var h=el.scrollHeight,w=el.scrollWidth;el.style.width=ow;el.style.maxWidth=omw;
