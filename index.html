@@ -3570,20 +3570,28 @@ function rqImportPreview(){
   document.getElementById('rq-title').textContent='📥 استيراد الأقسام من المنصة';document.getElementById('rq-body').innerHTML=h;openOv('ov-rq');
 }
 function rqImportApply(){
-  snapshot('استيراد من المنصة');var added=0,linked=0,newCls=0;
+  snapshot('استيراد من المنصة');var added=0,linked=0,newCls=0,approx=[],newN=[];
   RQ.sheets.forEach(function(sh,i){if(!sh.ok)return;var sel=document.getElementById('rq-tg-'+i).value;if(sel==='__skip')return;var cls;
     if(sel==='__new'){var nm=(document.getElementById('rq-nm-'+i).value||sh.code).trim();cls={id:'cls'+uid(),name:nm,level:document.getElementById('rq-lv-'+i).value,pcode:sh.code};D.classes.push(cls);newCls++;}
     else{cls=GC(sel);cls.pcode=sh.code;}
-    sh.rows.forEach(function(r){
-      var full=(r.nom+' '+r.pre).trim();var key=impNameKey(full);
-      var s=D.students.find(function(x){return x.matricule===r.mat;})||D.students.find(function(x){return x.classId===cls.id&&!x.matricule&&impNameKey(x.name)===key;});
+    // المطابقة على مرحلتين: 1) رقم التعريف أو الاسم نفسه 2) اسم قريب (فراغ زائد، اسم ثانٍ، حرف مختلف) إن كان وحيداً في القسم
+    var cmp=function(n){return impNameKey(n).replace(/\s+/g,'');};var taken={};
+    var pool=function(L){return D.students.filter(function(x){return x.classId===cls.id&&!x.matricule&&(L||!x.left)&&!taken[x.id];});};
+    var link=function(r,s){s.matricule=r.mat;s.pnom=r.nom;s.pprenom=r.pre;taken[s.id]=1;linked++;r._done=1;};
+    sh.rows.forEach(function(r){var full=(r.nom+' '+r.pre).trim();var key=impNameKey(full);
+      var s=D.students.find(function(x){return x.matricule===r.mat;})||pool(1).find(function(x){return impNameKey(x.name)===key;});if(s)link(r,s);});
+    sh.rows.forEach(function(r){if(r._done)return;var full=(r.nom+' '+r.pre).trim(),k=cmp(full),nomK=cmp(r.nom),P=pool();
+      var c=P.filter(function(x){return cmp(x.name)===k;});
+      if(c.length!==1){var kw=impNameKey(full);c=P.filter(function(x){var a=impNameKey(x.name);return a.length>3&&(kw.indexOf(a+' ')===0||a.indexOf(kw+' ')===0);});}
+      if(c.length!==1)c=P.filter(function(x){var a=cmp(x.name);return a.indexOf(nomK)===0&&impLev(a,k)<=2;});
+      if(c.length===1){if(cmp(c[0].name)!==k)approx.push(c[0].name+' ← '+full);link(r,c[0]);}});
+    sh.rows.forEach(function(r){if(r._done){delete r._done;return;}var full=(r.nom+' '+r.pre).trim();
       var g=rqGender(r.mat);if(!g){var gs=document.getElementById('rq-g-'+i+'-'+r.r);g=gs?gs.value:'male';}
-      if(s){s.matricule=r.mat;s.pnom=r.nom;s.pprenom=r.pre;linked++;}
-      else{var ns={id:'stu'+uid(),classId:cls.id,name:full,gender:g,phone:'',matricule:r.mat,pnom:r.nom,pprenom:r.pre,terms:{}};initStu(ns);D.students.push(ns);added++;}
-    });
+      var ns={id:'stu'+uid(),classId:cls.id,name:full,gender:g,phone:'',matricule:r.mat,pnom:r.nom,pprenom:r.pre,terms:{}};initStu(ns);D.students.push(ns);added++;newN.push(full);});
   });
   SD();closeOv('ov-rq');if(newCls&&!S.cid)S.cid=D.classes[0].id;rHome&&rHome();
   toast('📥 تم الاستيراد',(newCls?newCls+' قسم جديد · ':'')+added+' تلميذ جديد · '+linked+' رُبط برقم التعريف','su',4000);
+  if(approx.length||(newN.length&&!newCls))dlgConfirm({icon:'📥',title:'نتيجة الربط',sub:(approx.length?'<b>رُبط باسم قريب ('+approx.length+'):</b><br>'+approx.map(escA).join('<br>'):'')+(newN.length&&!newCls?'<br><br><b style="color:var(--red)">أُضيف جديداً ('+newN.length+'):</b><br>'+newN.map(escA).join('<br>')+'<br><small>إن كان موجوداً باسم آخر: ↩️ تراجع، صحّح اسمه ثم أعد الاستيراد.</small>':''),confirmText:'حسناً',cancelText:'إغلاق'});
 }
 // ── 📤 التعبئة ──
 function rqDetectTerm(){var sh=RQ.sheets.find(function(s){return s.ok;});if(!sh)return null;var d=String(sh.yt||'').slice(-1);if(d==='1'||d==='2'||d==='3')return 't'+d;var t=sh.title||'';return /الأول/.test(t)?'t1':/الثاني/.test(t)?'t2':/الثالث/.test(t)?'t3':null;}
@@ -6566,7 +6574,8 @@ function pickG(g){document.getElementById('sg').value=g;document.querySelectorAl
 // يمنع التكرار، ويعرض معاينة قبل الإضافة. إن لم توجد عناوين يعود لترتيب: اللقب | الاسم | الجنس | الهاتف
 var IMP={items:[],dups:0};
 function impNorm(v){return String(v==null?'':v).replace(/[\u064B-\u0652\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').normalize('NFD').replace(/[\u0300-\u036f\u0653-\u0655]/g,'').replace(/\s+/g,' ').trim().toLowerCase();}
-function impNameKey(n){return impNorm(n).replace(/ى/g,'ي');}
+function impNameKey(n){return impNorm(n).replace(/[ىی]/g,'ي').replace(/ڨ/g,'ق').replace(/ک/g,'ك').replace(/ؤ/g,'و');}
+function impLev(a,b){if(Math.abs(a.length-b.length)>2)return 9;var p=[],i,j;for(j=0;j<=b.length;j++)p[j]=j;for(i=1;i<=a.length;i++){var q=[i];for(j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q;}return p[b.length];}
 function impGender(v){
   var s=impNorm(v);if(!s)return null;
   if(/انث|اناث|^ا$|^f$|^female$|^fille|^feminin/.test(s))return 'female';
