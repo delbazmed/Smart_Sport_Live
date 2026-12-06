@@ -4590,10 +4590,17 @@ function evaAutoFromTest(){
     ['t1','t2','t3'].forEach(function(tk){var t=s.terms[tk];if(!t||t.exempted||!t.actF||!AF[t.actF]||!t.test||!t.test.tr)return;
       var b=bestTrial(t.test.tr,t.actF);if(b===null||!(b>0))return;var ak=t.actF;
       if(bestBy[ak]===undefined)bestBy[ak]=b;else bestBy[ak]=AF[ak].t==='time'?Math.min(bestBy[ak],b):Math.max(bestBy[ak],b);});
+    // إصلاح: أرقام عالقة من الكتابة (1 ثم 10 ثم 10.73) — في أنشطة الزمن: تُحذف القيمة غير المعقولة (أقل من 60% من المرجع) أو التي هي بداية رقم آخر
+    // وقيمة أفضل من نتيجة الاختبار نفسه بفارق كبير (زمن أقل بـ15% أو مسافة أكبر بـ20%) = خطأ كتابة سابق
+    if(s.eva)Object.keys(s.eva).forEach(function(ak){var e=s.eva[ak];if(!AF[ak]||!Array.isArray(e.ach)||!e.ach.length)return;var isT=AF[ak].t==='time';
+      var b=bestBy[ak]!==undefined?evaRound(bestBy[ak]):null;var nums=e.ach.filter(function(x){return typeof x==='number'&&x>0;});var pool=nums.concat(b?[b]:[]);
+      var ref=b||(typeof e.dg==='number'&&e.dg>0?e.dg:null);
+      var cl=e.ach.filter(function(x){if(typeof x!=='number'||!(x>0))return true;
+        if(isT){if(ref&&x<ref*(b?0.85:0.6))return false;var sx=String(x);return !pool.some(function(y){return y>x&&String(y).indexOf(sx)===0;});}
+        return !(b&&x>b*1.2);});
+      if(cl.length!==e.ach.length){if(b&&e.acT===b&&cl.indexOf(b)<0)cl.push(b);e.ach=cl;e.ac=cl.length?evaCalc(ak,cl):null;if(e.ac===null&&b){e.ach=[b];e.ac=b;}if(typeof e.acT==='number'&&ref&&e.acT<ref*0.6)e.acT=b;ch=true;}});
     Object.keys(bestBy).forEach(function(ak){var e=evaOf(s,ak);var b=evaRound(bestBy[ak]);var isT=AF[ak].t==='time';
-      // إصلاح: أرقام ناقصة التقطت أثناء الكتابة (1 ثم 11 ثم 11.06) — تُحذف إن كانت بداية نتيجة الاختبار
-      if(isT&&e.acT===b&&Array.isArray(e.ach)){var bs=String(b);var cl=e.ach.filter(function(x){return !(typeof x==='number'&&x>0&&x<b&&bs.indexOf(String(x))===0);});
-        if(cl.length!==e.ach.length){if(cl.indexOf(b)<0)cl.push(b);e.ach=cl;e.ac=evaCalc(ak,cl);ch=true;}return;}
+
       if(e.acT===b)return; // نفس نتيجة الاختبار سبق ترحيلها (التعديل اليدوي بعدها يبقى)
       var cur=e.ac;var fromTest=typeof cur!=='number'||cur===e.acT;
       if(fromTest||(isT?b<cur:b>cur)){
