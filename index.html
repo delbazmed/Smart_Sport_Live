@@ -1253,6 +1253,15 @@ body{max-width:480px;margin:0 auto;display:flex;flex-direction:column;-webkit-fo
       <div id="acc-tt" style="display:none;padding:0 14px 14px"><div id="tt-body"></div></div>
     </div>
     <div class="acc-sec" style="margin:0 18px 12px;background:var(--p2);border:1px solid var(--ln);border-radius:var(--rl);overflow:hidden">
+      <button class="acc-h" onclick="toggleAcc('hv')" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px;background:none;border:none;cursor:pointer;font-family:var(--ff);text-align:right;color:var(--tx)"><div><div style="font-size:14px;font-weight:900">🏅 حصاد الفصل</div><div style="font-size:10px;color:var(--tx3);font-weight:600;margin-top:2px">لوحة بصرية: الأرقام · الأقسام والأوائل · التحسّن في كل نشاط</div></div><span id="acc-ar-hv" style="font-size:14px;color:var(--tx3)">◀</span></button>
+      <div id="acc-hv" style="display:none;padding:0 14px 14px">
+        <div style="font-size:11px;font-weight:800;color:var(--tx2);margin-bottom:6px">الفصل:</div>
+        <div id="hv-terms" style="display:flex;gap:6px;margin-bottom:10px"></div>
+        <button class="btn btn-g btn-fw" onclick="openHarvest()">🏅 عرض حصاد الفصل</button>
+        <div style="font-size:10px;color:var(--tx3);margin-top:8px;line-height:1.7">تُطبع أو تُحمَّل PDF أو تُشارك كصور — للإدارة أو المفتش أو للذكرى.</div>
+      </div>
+    </div>
+    <div class="acc-sec" style="margin:0 18px 12px;background:var(--p2);border:1px solid var(--ln);border-radius:var(--rl);overflow:hidden">
       <button class="acc-h" onclick="toggleAcc('rq')" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px;background:none;border:none;cursor:pointer;font-family:var(--ff);text-align:right;color:var(--tx)"><div><div style="font-size:14px;font-weight:900">🖥️ منصة الرقمنة</div><div style="font-size:10px;color:var(--tx3);font-weight:600;margin-top:2px">استيراد الأقسام · تعبئة ملف حجز النقاط</div></div><span id="acc-ar-rq" style="font-size:14px;color:var(--tx3)">◀</span></button>
       <div id="acc-rq" style="display:none;padding:0 14px 14px">
         <div style="font-size:11px;color:var(--tx2);font-weight:600;line-height:1.8;margin-bottom:10px">📥 <strong>بداية السنة:</strong> استورد الأقسام من ملف المنصة (الأسماء كما هي + رقم التعريف + الجنس تلقائياً).<br>📤 <strong>نهاية كل فصل:</strong> نزّل ملف حجز النقاط الفارغ من المنصة ثم اختره هنا — يملأ التطبيق الخانات الخمس فقط ويترك كل شيء آخر كما هو، ثم ارفعه للمنصة.</div>
@@ -1484,7 +1493,7 @@ body{max-width:480px;margin:0 auto;display:flex;flex-direction:column;-webkit-fo
         <div class="ail">التطبيق الاحترافي لأساتذة التربية البدنية والرياضية</div>
         <div style="height:14px"></div>
         <div class="ail">المطور: <strong style="color:var(--g)">Delbaz_Med</strong></div>
-        <div class="ail">الإصدار: <strong style="color:var(--gold)">2.25.0 · 4 ديسمبر 2026</strong></div>
+        <div class="ail">الإصدار: <strong style="color:var(--gold)">2.26.0 · 6 ديسمبر 2026</strong></div>
         <button onclick="showWhatsNewModal(true)" style="margin-top:10px;padding:9px 16px;border-radius:10px;border:1px solid var(--ln);background:var(--p3);color:var(--tx);font-family:var(--ff);font-size:12px;font-weight:800;cursor:pointer">📜 سجل التغييرات</button>
         <div class="ail" style="margin-top:8px">EPS · DZ · 2026</div>
       </div>
@@ -3496,6 +3505,87 @@ function rGrid(){
 }
 
 // ═══════════════════════════════════════════════════════
+// 🏅 حصاد الفصل — لوحة بصرية من بيانات الفصل (3 صفحات أو أكثر)
+// ═══════════════════════════════════════════════════════
+var HV={tk:null,set:0};
+function hvTerms(){var el=document.getElementById('hv-terms');if(!el)return;if(!HV.set)HV.tk=curTermSafe();el.innerHTML=['t1','t2','t3'].map(function(k){var on=HV.tk===k;return '<button onclick="HV.tk=\''+k+'\';HV.set=1;hvTerms()" style="flex:1;padding:8px;border-radius:9px;border:1.5px solid '+(on?'var(--g)':'var(--ln)')+';background:'+(on?'rgba(0,217,126,.12)':'var(--p3)')+';color:'+(on?'var(--g)':'var(--tx3)')+';font-family:var(--ff);font-size:12px;font-weight:800;cursor:pointer">'+TSHORT[k]+'</button>';}).join('');}
+function hvData(tk){var cls=D.classes.filter(function(c){return GSA(c.id).length;});if(!cls.length)return null;
+  var d={tk:tk,classes:[],stu:0,m:0,f:0,ex:0,ses:0,trials:0,pres:0,abs:0,sick:0,avgs:[],acts:{}};
+  cls.forEach(function(c){var st=computeClassStats(c.id,tk);var stus=GSA(c.id);var mx=0,list=[];
+    stus.forEach(function(s){initStu(s);var t=s.terms[tk];if(!t)return;
+      ['fard','test'].forEach(function(et){(t[et]&&t[et].tr||[]).forEach(function(v){if(v!==''&&v!=null&&!isXTr(v)&&!isNaN(parseFloat(v)))d.trials++;});});
+      var ss=(t.mc&&t.mc.ses)||[];mx=Math.max(mx,ss.length);ss.forEach(function(v,i){var k=sesState(t,i);if(k==='pr')d.pres++;else if(k==='ab')d.abs++;else d.sick++;});
+      var avg=t.exempted?null:calcTerm(t,s.gender,c.level);if(avg!==null){d.avgs.push(avg);list.push([s.name,avg]);}
+      var ak=t.actF;if(ak&&AF[ak]&&!t.exempted){var A=d.acts[ak]||(d.acts[ak]={ak:ak,rows:[]});var e=s.eva&&s.eva[ak];
+        var b=t.test&&t.test.tr?bestTrial(t.test.tr,ak):null;var ac=(e&&typeof e.ac==='number'&&e.ac>0)?e.ac:(b>0?b:null);
+        A.rows.push({n:s.name,c:c.name,g:s.gender,dg:(e&&typeof e.dg==='number'&&e.dg>0)?e.dg:null,ac:ac});}});
+    list.sort(function(a,b){return b[1]-a[1];});
+    d.classes.push({name:c.name,n:st.total,m:st.males,f:st.females,ex:st.exempted,avg:st.clsAvg,pass:st.passRate,ses:mx,top:list.slice(0,3)});
+    d.stu+=st.total;d.m+=st.males;d.f+=st.females;d.ex+=st.exempted;d.ses+=mx;});
+  if(!d.avgs.length&&!d.trials)return null;
+  d.avg=d.avgs.length?Math.round(d.avgs.reduce(function(a,b){return a+b;},0)/d.avgs.length*100)/100:null;
+  d.pass=d.avgs.length?Math.round(d.avgs.filter(function(a){return a>=10;}).length/d.avgs.length*1000)/10:null;
+  var T=d.pres+d.abs+d.sick;d.att=T?Math.round(d.pres/T*1000)/10:null;
+  d.bands=[['18 – 20',18,99],['16 – 17.99',16,18],['14 – 15.99',14,16],['12 – 13.99',12,14],['10 – 11.99',10,12],['أقل من 10',-1,10]].map(function(b){return [b[0],d.avgs.filter(function(a){return a>=b[1]&&a<b[2];}).length];});
+  return d;}
+function openHarvest(){var tk=HV.tk||curTermSafe();var d=hvData(tk);if(!d){toast('تنبيه','لا توجد بيانات كافية في '+TLB[tk],'wa');return;}
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+  var F=function(v){return v==null?'—':String(v).replace(/\.0$/,'');},F2=function(v){return v==null?'—':Number(v).toFixed(2);};
+  var tc=D.settings.teacher||'',sch=D.settings.school||'',yr=D.settings.year||'',TT=TLB[tk]||'';
+  var pages=[],pn=0,medal=['#d4a017','#94a3b8','#b45309'];
+  var FT=function(){pn++;return '<div class="ft"><span>Smart_Sport · حصاد '+esc(TT)+'</span><span>Delbaz_EPS · '+pn+'</span></div>';};
+  var maxB=Math.max.apply(null,d.bands.map(function(b){return b[1];}).concat([1]));
+  var T=d.pres+d.abs+d.sick;
+  // ص1
+  pages.push('<div class="page hv"><div class="hero"><span class="tag">🏅 '+esc(TT)+(yr?' · '+esc(yr):'')+'</span><h1>حصاد '+esc(TT)+'</h1><p>كل ما سجّلته في Smart_Sport خلال الفصل</p><div class="who"><span>'+(tc?'الأستاذ '+esc(tc):'')+'</span><span>'+esc(sch)+'</span></div></div><div class="wrap">'+
+    '<div class="kpis up"><div class="kpi"><div class="v">'+d.stu+'</div><div class="l">تلميذ في '+d.classes.length+' أقسام</div></div><div class="kpi"><div class="v">'+d.ses+'</div><div class="l">حصة مسجّلة</div></div><div class="kpi"><div class="v">'+d.trials+'</div><div class="l">محاولة مقيسة</div></div><div class="kpi g"><div class="v">'+(d.att==null?'—':F(d.att)+'<small>%</small>')+'</div><div class="l">نسبة الحضور</div></div></div>'+
+    '<div class="kpis"><div class="kpi g"><div class="v">'+(d.avg==null?'—':F2(d.avg)+'<small>/20</small>')+'</div><div class="l">المعدل العام</div></div><div class="kpi g"><div class="v">'+(d.pass==null?'—':F(d.pass)+'<small>%</small>')+'</div><div class="l">نسبة النجاح</div></div><div class="kpi"><div class="v">'+d.m+' <small>ذ</small> · '+d.f+' <small>إ</small></div><div class="l">ذكور وإناث</div></div><div class="kpi"><div class="v">'+d.ex+'</div><div class="l">معفى</div></div></div>'+
+    '<div class="sec"><h2><i>📊</i>توزيع المعدلات <span>· '+d.avgs.length+' تلميذاً منقّطاً</span></h2><div class="card bars">'+d.bands.map(function(b){return '<div class="r"><div class="lb">'+b[0]+'</div><div class="tr">'+(b[1]?'<div class="fl" style="width:'+(b[1]/maxB*100)+'%"></div>':'')+'</div><div class="vv">'+b[1]+' <small>('+(d.avgs.length?Math.round(b[1]/d.avgs.length*100):0)+'%)</small></div></div>';}).join('')+'</div></div>'+
+    (T?'<div class="sec"><h2><i>🗓️</i>الحضور في الحصص <span>· '+T+' تسجيل</span></h2><div class="card"><div class="att"><div style="width:'+(d.pres/T*100)+'%;background:#16a34a"></div><div style="width:'+(d.sick/T*100)+'%;background:#f59e0b"></div><div style="width:'+(d.abs/T*100)+'%;background:#dc2626"></div></div><div class="leg"><span><b style="background:#16a34a"></b>حاضر '+d.pres+'</span><span><b style="background:#f59e0b"></b>مريض أو مبرَّر '+d.sick+'</span><span><b style="background:#dc2626"></b>غائب '+d.abs+'</span></div></div></div>':'')+
+    '</div>'+FT()+'</div>');
+  // ص الأقسام
+  var C=d.classes.filter(function(c){return c.avg!=null;});var sorted=C.slice().sort(function(a,b){return b.avg-a.avg;});
+  var best=null;d.classes.forEach(function(c){c.top.forEach(function(t){if(!best||t[1]>best[1])best=[t[0],t[1],c.name];});});
+  var card=function(c){return '<div class="cc"><div class="hd"><div class="nm">'+esc(c.name)+'</div><div class="av">'+F2(c.avg)+'<small>/20</small></div></div><div class="mt">'+c.n+' تلميذ ('+c.m+' ذ · '+c.f+' إ) · '+c.ex+' معفى · '+c.ses+' حصص</div><div class="pod">'+c.top.map(function(t,i){return '<div><em style="background:'+medal[i]+'">'+(i+1)+'</em><span>'+esc(t[0])+'</span><b>'+F2(t[1])+'</b></div>';}).join('')+'</div></div>';};
+  var cards=d.classes.map(card);if(best)cards.push('<div class="cc trophy"><div style="font-size:38px">🏆</div><div style="font-size:15px;font-weight:900;margin-top:4px">أعلى معدل</div><div style="font-size:16px;font-weight:900;color:#15803d;margin-top:4px">'+esc(best[0])+'</div><div style="font-size:12px;font-weight:700;color:#64748b">'+esc(best[2])+' · '+F2(best[1])+'</div></div>');
+  var first=cards.splice(0,6);
+  pages.push('<div class="page hv"><div class="wrap pt"><h2 class="ttl"><i>🏫</i>الأقسام</h2>'+(sorted.length?'<div class="card bars" style="margin-bottom:12px">'+sorted.map(function(c){return '<div class="r" style="grid-template-columns:150px 1fr 64px"><div class="lb" style="direction:rtl">'+esc(c.name)+'</div><div class="tr"><div class="fl" style="width:'+(c.avg/20*100)+'%"></div></div><div class="vv">'+F2(c.avg)+'</div></div>';}).join('')+'<div class="note">المعدل الفصلي للقسم من 20</div></div>':'')+
+    '<div class="cls">'+first.join('')+'</div></div>'+FT()+'</div>');
+  while(cards.length){var g=cards.splice(0,6);pages.push('<div class="page hv"><div class="wrap pt"><h2 class="ttl"><i>🏫</i>الأقسام (تابع)</h2><div class="cls">'+g.join('')+'</div></div>'+FT()+'</div>');}
+  // ص الأنشطة
+  var acts=Object.keys(d.acts).map(function(k){return d.acts[k];}).filter(function(A){return A.rows.some(function(r){return r.ac;});});
+  acts.forEach(function(A,ai){var af=AF[A.ak],isT=af.t==='time',u=af.u||'';var better=function(a,b){return isT?a<b:a>b;};
+    var pr=A.rows.filter(function(r){return r.dg&&r.ac;}).map(function(r){return {r:r,gain:Math.round((isT?r.dg-r.ac:r.ac-r.dg)*100)/100};});
+    var up=pr.filter(function(x){return x.gain>0;}).length,avgG=pr.length?pr.reduce(function(a,x){return a+x.gain;},0)/pr.length:0;
+    var pct=pr.length?up/pr.length:0,R=52,Cc=2*Math.PI*R;
+    var top=pr.slice().sort(function(a,b){return b.gain-a.gain;}).slice(0,5);
+    var fast=function(g){return A.rows.filter(function(r){return r.g===g&&r.ac;}).sort(function(a,b){return isT?a.ac-b.ac:b.ac-a.ac;}).slice(0,3);};
+    var lst=function(arr){return arr.length?arr.map(function(r,i){return '<div><em style="background:'+medal[i]+'">'+(i+1)+'</em><span>'+esc(r.n)+'<br><small>'+esc(r.c)+'</small></span><span class="t">'+F2(r.ac)+' '+esc(u)+'</span></div>';}).join(''):'<div><span></span><span style="color:#94a3b8">—</span><span></span></div>';};
+    var last=ai===acts.length-1;
+    pages.push('<div class="page hv"><div class="wrap pt"><h2 class="ttl"><i>'+(af.ic||'🏃')+'</i>'+esc(af.n)+(pr.length?' <span>· من التشخيصي إلى التحصيلي</span>':'')+'</h2>'+
+      (pr.length>=3?'<div class="card big"><svg class="ring" viewBox="0 0 130 130"><circle cx="65" cy="65" r="'+R+'" fill="none" stroke="#f1f5f9" stroke-width="14"/><circle cx="65" cy="65" r="'+R+'" fill="none" stroke="#16a34a" stroke-width="14" stroke-linecap="round" stroke-dasharray="'+(Cc*pct)+' '+Cc+'" transform="rotate(-90 65 65)"/><text x="65" y="72" text-anchor="middle" font-size="26" font-weight="900" fill="#0f172a">'+Math.round(pct*100)+'%</text></svg><div><div style="font-size:23px;font-weight:900"><span style="color:#15803d">'+up+'</span> من '+pr.length+' تلميذاً تحسّنوا</div><div style="font-size:15px;font-weight:700;color:#475569;margin-top:6px;line-height:1.7">متوسط التحسّن <b style="color:#0f172a">'+F2(avgG)+' '+esc(u)+'</b> لكل تلميذ<br>بين التقويم التشخيصي والتحصيلي</div></div></div>'+
+       '<div class="sec"><h2><i>📈</i>الأكثر تحسّناً</h2><div class="card lst">'+top.map(function(x,i){return '<div><span style="color:#94a3b8">'+(i+1)+'</span><span>'+esc(x.r.n)+' <small>· '+esc(x.r.c)+'</small></span><span class="t">'+F2(x.r.dg)+' → '+F2(x.r.ac)+' <b style="color:#15803d">('+(isT?'−':'+')+F2(x.gain)+')</b></span></div>';}).join('')+'</div></div>':'')+
+      '<div class="sec two"><div><h2><i>⚡</i>'+(isT?'الأسرع':'الأفضل')+' · ذكور</h2><div class="card lst">'+lst(fast('male'))+'</div></div><div><h2><i>⚡</i>'+(isT?'الأسرع':'الأفضل')+' · إناث</h2><div class="card lst">'+lst(fast('female'))+'</div></div></div>'+
+      (last?'<div class="thanks"><div class="e">🌟</div><div><b>'+esc(TT)+' — بارك الله في جهدك</b><p>'+d.stu+' تلميذاً، '+d.trials+' محاولة مقيسة، و'+d.ses+' حصة مسجّلة رقمياً.</p></div></div>':'')+
+      '</div>'+FT()+'</div>');});
+  var css='<style>.page.hv{width:760px!important;max-width:760px!important;height:1075px!important;min-height:0!important;padding:0!important;margin:0 auto 14px!important;overflow:hidden;background:#fbfcfe!important;position:relative;font-family:var(--ff,"Noto Sans Arabic"),sans-serif;color:#0f172a;box-shadow:0 2px 12px rgba(0,0,0,.08)}'+
+   '.hv .hero{position:relative;height:300px;padding:40px 44px 0;color:#fff;background:radial-gradient(500px 300px at 85% 0%,#2563eb55,transparent 70%),radial-gradient(500px 340px at 0% 110%,#16a34a66,transparent 70%),linear-gradient(160deg,#0a1430,#0e2250 60%,#0a1a3c);-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
+   '.hv .tag{display:inline-block;padding:5px 14px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);font-size:13px;font-weight:800;color:#facc15}.hv h1{font-size:48px;font-weight:900;line-height:1.25;margin:14px 0 0;color:#fff}.hv .hero p{font-size:16px;font-weight:700;color:#cbd5e1;margin-top:4px}'+
+   '.hv .who{position:absolute;bottom:70px;right:44px;left:44px;display:flex;justify-content:space-between;font-size:14px;font-weight:800;color:#e2e8f0}.hv .wrap{padding:0 36px}.hv .pt{padding-top:36px}'+
+   '.hv .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px;position:relative}.hv .kpis.up{margin-top:-52px}.hv .kpi{background:#fff;border-radius:16px;padding:14px 12px 12px;box-shadow:0 8px 24px rgba(15,23,42,.08);border:1px solid #e2e8f0}'+
+   '.hv .kpi .v{font-size:30px;font-weight:900;line-height:1.1}.hv .kpi .v small{font-size:14px;color:#64748b}.hv .kpi .l{font-size:12px;font-weight:800;color:#64748b;margin-top:5px}.hv .kpi.g .v{color:#15803d}'+
+   '.hv .sec{margin-top:18px}.hv h2{font-size:19px;font-weight:900;display:flex;align-items:center;gap:8px;margin:0 0 10px;color:#0f172a}.hv h2 i{font-style:normal;display:inline-flex;width:30px;height:30px;border-radius:9px;align-items:center;justify-content:center;background:#ecfdf5;font-size:16px}.hv h2 span{font-size:12px;color:#64748b;font-weight:700}.hv h2.ttl{font-size:25px}'+
+   '.hv .card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:14px 18px}.hv .bars .r{display:grid;grid-template-columns:100px 1fr 66px;align-items:center;gap:10px;height:30px}.hv .bars .lb{font-size:13px;font-weight:800;color:#334155;direction:ltr;text-align:right}.hv .bars .tr{height:16px;background:#f1f5f9;border-radius:4px;position:relative}.hv .bars .fl{position:absolute;right:0;top:0;bottom:0;border-radius:4px;background:#16a34a;-webkit-print-color-adjust:exact;print-color-adjust:exact}.hv .bars .vv{font-size:13px;font-weight:900}.hv .bars .vv small{color:#64748b;font-weight:700}'+
+   '.hv .att{display:flex;height:20px;border-radius:6px;overflow:hidden;gap:2px;margin:8px 0 10px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.hv .leg{display:flex;gap:14px;font-size:12px;font-weight:700;color:#334155}.hv .leg b{display:inline-block;width:11px;height:11px;border-radius:3px;margin-left:5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
+   '.hv .cls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hv .cc{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:12px 14px}.hv .cc .hd{display:flex;justify-content:space-between;align-items:baseline}.hv .cc .nm{font-size:16px;font-weight:900}.hv .cc .av{font-size:25px;font-weight:900;color:#15803d}.hv .cc .av small{font-size:12px;color:#64748b}.hv .cc .mt{font-size:11.5px;font-weight:700;color:#64748b;margin:2px 0 8px}'+
+   '.hv .trophy{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:linear-gradient(150deg,#ecfdf5,#eff6ff)}'+
+   '.hv .pod div,.hv .lst div{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;padding:3px 0}.hv em{font-style:normal;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#fff;flex:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}.hv .pod span,.hv .lst span{flex:1}.hv .pod b{color:#0f172a}'+
+   '.hv .lst div{border-bottom:1px dashed #e2e8f0;padding:5px 0}.hv .lst div:last-child{border:0}.hv .lst small{color:#64748b;font-weight:700;font-size:11px}.hv .lst .t{flex:none;direction:ltr}'+
+   '.hv .big{display:flex;align-items:center;gap:20px}.hv .ring{width:115px;height:115px;flex:none}.hv .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hv .note{font-size:11px;color:#64748b;font-weight:700;margin-top:6px}'+
+   '.hv .thanks{margin-top:16px;border-radius:18px;padding:16px 20px;color:#fff;background:linear-gradient(150deg,#0e2250,#14532d);display:flex;align-items:center;gap:16px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.hv .thanks .e{font-size:40px}.hv .thanks b{font-size:18px;display:block}.hv .thanks p{font-size:13px;color:#d1fae5;margin-top:3px}'+
+   '.hv .ft{position:absolute;bottom:18px;right:36px;left:36px;display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#94a3b8}</style>';
+  openGradeSheetPDF('<div data-nofit></div>'+css+pages.join(''),'🏅 حصاد '+TT);}
+// ═══════════════════════════════════════════════════════
 // 🏆 مقارنة الأقسام (نفس طريقة حساب الإحصائيات)
 // ═══════════════════════════════════════════════════════
 function printClassCompare(tk){
@@ -5102,7 +5192,7 @@ function rStatsScreen(){
   openAcc('stats');
 }
 // أكورديون: قسم واحد مفتوح فقط في كل مرة
-var ACC_KEYS=['stats','full','detail','tt','rq','bl'];
+var ACC_KEYS=['stats','full','detail','tt','hv','rq','bl'];
 function openAcc(k){
   ACC_KEYS.forEach(function(x){
     var b=document.getElementById('acc-'+x),a=document.getElementById('acc-ar-'+x);
@@ -5113,7 +5203,7 @@ function openAcc(k){
 }
 function toggleAcc(k){
   var b=document.getElementById('acc-'+k);
-  if(b&&b.style.display==='block')openAcc(null);else{openAcc(k);if(k==='tt')rTimetable();if(k==='rq')rqTerms();if(k==='bl')rBlTerms();}
+  if(b&&b.style.display==='block')openAcc(null);else{openAcc(k);if(k==='tt')rTimetable();if(k==='rq')rqTerms();if(k==='hv')hvTerms();if(k==='bl')rBlTerms();}
 }
 // ═══════════════════════════════════════════════════════
 // 🗓️ جدول التوقيت الأسبوعي (الأحد→الخميس × 4 فترات قابلة للتعديل)
@@ -7097,6 +7187,9 @@ var FAQ=[
  {id:'f85',s:19,q:'كيف أستورد أقسامي وتلاميذي من ملف منصة الرقمنة؟',kw:'منصة الرقمنة استيراد ملف حجز النقاط plateforme numerisation importer',
   a:'<ol><li>نزّل ملف حجز النقاط من المنصة.</li><li><b>📊 كشوف وإحصاء</b> ← <b>🖥️ منصة الرقمنة</b> ← <b>📥 استيراد الأقسام</b>.</li><li>كل ورقة تصبح قسماً بتلاميذه.</li><li><b>عندك أقسام في التطبيق؟</b> اختر لكل ورقة قسمك بدل «➕ قسم جديد» ← <b>✅ تأكيد</b>. يُربط كل تلميذ برقم تعريفه دون تكرار.</li><li>تأكد من الرسالة: «0 تلميذ جديد».</li></ol>',
   img:['faq/f85a.webp']},
+ {id:'f102',s:18,q:'كيف أحصل على «حصاد الفصل»؟',kw:'حصاد الفصل لوحة احصائيات تقرير الفصل الأوائل تحسن تشخيصي تحصيلي مفتش ادارة bilan',
+  a:'<ol><li><b>📊 كشوف وإحصاء</b> ← <b>🏅 حصاد الفصل</b>.</li><li>اختر الفصل ← <b>🏅 عرض حصاد الفصل</b>.</li><li>صفحة الأرقام الكبرى، صفحة الأقسام وأوائلها، وصفحة لكل نشاط (من تحسّن بين التشخيصي والتحصيلي، الأكثر تحسّناً، الأفضل ذكوراً وإناثاً).</li><li>اطبعه أو حمّله PDF من أزرار الكشف.</li></ol><p class="fq-tip">💡 تحسّن الأرقام كلما أدخلت التشخيصي والتحصيلي والحضور كاملاً.</p>',
+  img:[]},
  {id:'f101',s:19,q:'اسم التلميذ في التطبيق مختلف عن المنصة، هل يُكرَّر عند الاستيراد؟',kw:'منصة الرقمنة ربط اسم مختلف تكرار مكرر نتيجة الربط رقم التعريف ڨ ق',
   a:'<ol><li>لا في الغالب: الاختلاف البسيط يُربط تلقائياً (ڨ/ق، ی/ي، فراغ زائد مثل «نور الهدى/نورالهدى»، اسم ثانٍ ناقص، خطأ حرف واحد أو حرفين) إن كان التلميذ وحيداً بهذا الشكل في القسم.</li><li>بعد التأكيد تظهر <b>📋 نتيجة الربط</b>: من رُبط باسم قريب، ومن أُضيف جديداً.</li><li>تلميذ أُضيف وهو موجود عندك؟ <b>↩️ تراجع</b> ← صحّح اسمه كما في المنصة ← أعد الاستيراد.</li></ol>',
   img:[]},
@@ -11080,9 +11173,10 @@ function invBillRe(i){var f=invD().bills[i];if(!f)return;invBillOut({sup:f.sup,n
 function invBillRm(i){var v=invD(),f=v.bills[i];if(!f)return;dlgConfirm({icon:'🗑️',tone:'red',title:'حذف الفاتورة من الأرشيف؟',subject:{ini:'🧾',name:'فاتورة '+(f.no||''),meta:f.sup||''},sub:'لا يُعدَّل المخزن؛ الكميات المُدخلة تبقى فيه.',confirmText:'حذف'}).then(function(ok){if(!ok)return;snapshot('حذف فاتورة');v.bills.splice(i,1);SD();invBills();});}
 
 var CHANGELOG = {
-  version: '2.25.0',
-  date: '4 ديسمبر 2026',
+  version: '2.26.0',
+  date: '6 ديسمبر 2026',
   items: [
+    {ic:'🏅', t:'حصاد الفصل', d:'في «📊 كشوف وإحصاء ← 🏅 حصاد الفصل»: لوحة بصرية جاهزة للطباعة أو PDF — أرقام الفصل (التلاميذ، الحصص، المحاولات، الحضور، المعدل، النجاح)، الأقسام وأوائلها، وصفحة لكل نشاط: من تحسّن بين التشخيصي والتحصيلي، والأكثر تحسّناً، والأفضل ذكوراً وإناثاً.'},
     {ic:'📋', t:'التقدير والإرشادات', d:'في «⚙️ الإعدادات ← 📋 التقدير والإرشادات»: عدّل حدود المعدلات والتقدير والإرشاد لكل مجال، أضف مجالاً أو احذفه، أو طبّق «✨ المقترح» (7 مجالات من ضعيف إلى ممتاز). يظهر في كل الكشوف وExcel، و«↩️ الافتراضي» يرجع للجدول القديم.'},
     {ic:'🏆', t:'بطاقات التفوق للقسم', d:'في «🧰 أدوات القسم»: كل متفوقي القسم (ف1/ف2/ف3/السنوي) في شاشة واحدة، وأمام كل تلميذ «💬 واتساب» و«📧 بريد» لإرسال بطاقته، مع علامة ✓ بعد الإرسال، و«⬇️ تحميل الكل PDF». وخانة جديدة للبريد الإلكتروني في بيانات التلميذ.'},
     {ic:'🚫', t:'غائب يوم الفرض أو الاختبار', d:'زر «🚫 غائب يوم الاختبار» في شاشة التقييم: بدون مبرر أو منقطع = 00 في الكشف والمعدل، بمبرر = فارغة حتى الاستدراك. إدخال نتيجة التلميذ لاحقاً يُلغي الحالة. الغائب لا يظهر في الكرونو ولوحة القياس والتنقيط الجماعي.'},
