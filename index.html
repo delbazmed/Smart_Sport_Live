@@ -3605,11 +3605,18 @@ async function rqFill(){
   RQ.sheets.forEach(function(sh){
     if(!sh.ok){rep.sheets.push('⏭️ '+sh.name+': ليست ورقة قسم');return;}
     var xml=sh.xml;var cls=D.classes.find(function(c){return c.pcode===sh.code;});var n0=rep.ok+rep.ex;
+    // قسم الورقة في التطبيق (إن لم يُربط): القسم الذي يضم أغلب تلاميذها — يحسم الأسماء المتكررة في أكثر من قسم
+    var cmpK=function(n){return impNameKey(n).replace(/\s+/g,'');};
+    if(!cls){var tally={};sh.rows.forEach(function(r){var k=impNameKey((r.nom+' '+r.pre).trim());var c=D.students.filter(function(x){return x.matricule===r.mat||impNameKey(x.name)===k;});if(c.length===1)tally[c[0].classId]=(tally[c[0].classId]||0)+1;});
+      var best=null;Object.keys(tally).forEach(function(id){if(!best||tally[id]>tally[best])best=id;});if(best&&tally[best]>=Math.max(2,sh.rows.length*0.3))cls=GC(best);}
     sh.rows.forEach(function(r){
       var full=(r.nom+' '+r.pre).trim(),key=impNameKey(full);
       var s=D.students.find(function(x){return x.matricule===r.mat;});
       if(!s&&cls)s=D.students.find(function(x){return x.classId===cls.id&&impNameKey(x.name)===key;});
       if(!s){var cand=D.students.filter(function(x){return impNameKey(x.name)===key;});if(cand.length===1)s=cand[0];}
+      if(!s&&cls){var c2=D.students.filter(function(x){return x.classId===cls.id&&cmpK(x.name)===cmpK(full);});if(c2.length===1)s=c2[0];}
+      if(!s&&cls){var kw=impNameKey(full),nk=cmpK(r.nom),fk=cmpK(full);var c3=D.students.filter(function(x){var a=impNameKey(x.name);return x.classId===cls.id&&!x.matricule&&a.length>3&&(kw.indexOf(a+' ')===0||a.indexOf(kw+' ')===0);});
+        if(c3.length!==1)c3=D.students.filter(function(x){var a=cmpK(x.name);return x.classId===cls.id&&!x.matricule&&a.indexOf(nk)===0&&impLev(a,fk)<=2;});if(c3.length===1)s=c3[0];}
       if(!s){rep.miss.push(sh.code+': '+full);return;}
       if(s.left){rep.left.push(sh.code+': '+full);return;}
       initStu(s);var t=s.terms[tk];var sc=GC(s.classId);var vals;
