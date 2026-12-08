@@ -782,8 +782,8 @@ body{max-width:480px;margin:0 auto;display:flex;flex-direction:column;-webkit-fo
 .iv-gh{display:flex;justify-content:space-between;align-items:center;margin:14px 2px 7px;font-size:13px;font-weight:900;color:var(--pnk)}.iv-gh b{font-size:10.5px;color:var(--tx3);font-weight:700}.iv-b.y{background:var(--gob);color:var(--gold);border-color:rgba(245,185,50,.3)}
 #ov-inv{z-index:320}#ov-inv2{z-index:330}
 #s-inv .scrl{padding-bottom:110px}
-/* 🖥️ وضع الكمبيوتر: شاشة عريضة (1000px فأكثر) */
-@media (min-width:1000px){
+/* 🖥️ وضع الكمبيوتر: شاشة عريضة (860px فأكثر) */
+@media (min-width:860px){
 body{max-width:none;margin:0;padding-right:112px}
 .bnw{left:auto;right:0;top:0;bottom:0;transform:none;width:112px;max-width:none;padding:18px 10px;background:var(--p1);border-left:1px solid var(--ln2);display:flex;align-items:center}
 .bnav{flex-direction:column;width:100%;gap:6px;box-shadow:none}
@@ -794,14 +794,17 @@ body{max-width:none;margin:0;padding-right:112px}
 .scrl{padding-bottom:40px;scrollbar-width:thin}
 .scrl::-webkit-scrollbar{display:block;width:8px}.scrl::-webkit-scrollbar-thumb{background:var(--ln2);border-radius:8px}
 .hdr,.scrl{padding-left:max(18px,calc((100% - 1240px)/2));padding-right:max(18px,calc((100% - 1240px)/2))}
-#hbody{display:flow-root}
-#hbody>*:not(.stuhdr):not(.stuhdr ~ *){float:right;clear:right;width:430px}
-#hbody>.stuhdr,#hbody>.stuhdr ~ *{margin-right:452px}
 .sht{max-width:640px}
 #ev-kbbar{left:calc(50% - 56px)}
 .bnw[style*="block"]{display:flex!important}
 body:has(#bnw[style*="none"]){padding-right:0}
 body:has(#bnw[style*="none"]) #ev-kbbar{left:50%}
+}
+/* 🖥️ الرئيسية في عمودين: شاشة أعرض (1200px فأكثر) */
+@media (min-width:1200px){
+#hbody{display:flow-root}
+#hbody>*:not(.stuhdr):not(.stuhdr ~ *){float:right;clear:right;width:430px}
+#hbody>.stuhdr,#hbody>.stuhdr ~ *{margin-right:452px}
 }
 </style>
 </head>
@@ -1514,7 +1517,7 @@ body:has(#bnw[style*="none"]) #ev-kbbar{left:50%}
         <div class="ail">التطبيق الاحترافي لأساتذة التربية البدنية والرياضية</div>
         <div style="height:14px"></div>
         <div class="ail">المطور: <strong style="color:var(--g)">Delbaz_Med</strong></div>
-        <div class="ail">الإصدار: <strong style="color:var(--gold)">2.27.0 · 8 ديسمبر 2026</strong></div>
+        <div class="ail">الإصدار: <strong style="color:var(--gold)">2.27.1 · 8 ديسمبر 2026</strong></div>
         <button onclick="showWhatsNewModal(true)" style="margin-top:10px;padding:9px 16px;border-radius:10px;border:1px solid var(--ln);background:var(--p3);color:var(--tx);font-family:var(--ff);font-size:12px;font-weight:800;cursor:pointer">📜 سجل التغييرات</button>
         <div class="ail" style="margin-top:8px">EPS · DZ · 2026</div>
       </div>
@@ -7209,7 +7212,7 @@ var FAQ=[
   a:'<ol><li>نزّل ملف حجز النقاط من المنصة.</li><li><b>📊 كشوف وإحصاء</b> ← <b>🖥️ منصة الرقمنة</b> ← <b>📥 استيراد الأقسام</b>.</li><li>كل ورقة تصبح قسماً بتلاميذه.</li><li><b>عندك أقسام في التطبيق؟</b> اختر لكل ورقة قسمك بدل «➕ قسم جديد» ← <b>✅ تأكيد</b>. يُربط كل تلميذ برقم تعريفه دون تكرار.</li><li>تأكد من الرسالة: «0 تلميذ جديد».</li></ol>',
   img:['faq/f85a.webp']},
  {id:'f103',s:1,q:'كيف أستعمل التطبيق على الكمبيوتر كبرنامج؟',kw:'كمبيوتر حاسوب ويندوز برنامج تثبيت chrome edge شاشة عريضة pc desktop',
-  a:'<ol><li>افتح <b>smartsport32-b6d0a.web.app</b> في <b>Chrome</b> أو <b>Edge</b> على الكمبيوتر.</li><li>اضغط أيقونة <b>التثبيت</b> في شريط العنوان، أو من القائمة <b>⋮ ← الإرسال والحفظ والمشاركة ← تثبيت الصفحة كتطبيق</b>.</li><li>يظهر Smart_Sport بأيقونة على سطح المكتب ويفتح في نافذة مستقلة.</li></ol><p>على الشاشة العريضة يتّسع وحده: الأزرار في شريط على اليمين، والرئيسية في عمودين. بياناتك نفسها بتسجيل الدخول والمزامنة.</p><p class="fq-tip">💡 يتحدّث تلقائياً مع كل نسخة جديدة: أغلقه وافتحه مرتين.</p>',
+  a:'<ol><li>افتح <b>smartsport32-b6d0a.web.app</b> في <b>Chrome</b> أو <b>Edge</b> على الكمبيوتر.</li><li>اضغط أيقونة <b>التثبيت</b> في شريط العنوان، أو من القائمة <b>⋮ ← الإرسال والحفظ والمشاركة ← تثبيت الصفحة كتطبيق</b>.</li><li>يظهر Smart_Sport بأيقونة على سطح المكتب ويفتح في نافذة مستقلة.</li></ol><p>على الشاشة العريضة يتّسع وحده: الأزرار في شريط على اليمين، والرئيسية في عمودين إذا كانت النافذة عريضة جداً. بياناتك نفسها بتسجيل الدخول والمزامنة.</p><p>إن بقي بشكل الهاتف: كبّر النافذة، أو اضغط <b>Ctrl و -</b> لتصغير العرض قليلاً.</p><p class="fq-tip">💡 يتحدّث تلقائياً مع كل نسخة جديدة: أغلقه وافتحه مرتين.</p>',
   img:[]},
  {id:'f102',s:18,q:'كيف أحصل على «حصاد الفصل»؟',kw:'حصاد الفصل لوحة احصائيات تقرير الفصل الأوائل تحسن تشخيصي تحصيلي مفتش ادارة bilan',
   a:'<ol><li><b>📊 كشوف وإحصاء</b> ← <b>🏅 حصاد الفصل</b>.</li><li>اختر الفصل ← <b>🏅 عرض حصاد الفصل</b>.</li><li>صفحة الأرقام الكبرى، صفحة الأقسام وأوائلها، وصفحة لكل نشاط (من تحسّن بين التشخيصي والتحصيلي، الأكثر تحسّناً، الأفضل ذكوراً وإناثاً).</li><li>اطبعه أو حمّله PDF من أزرار الكشف.</li></ol><p class="fq-tip">💡 تحسّن الأرقام كلما أدخلت التشخيصي والتحصيلي والحضور كاملاً.</p>',
@@ -11197,9 +11200,10 @@ function invBillRe(i){var f=invD().bills[i];if(!f)return;invBillOut({sup:f.sup,n
 function invBillRm(i){var v=invD(),f=v.bills[i];if(!f)return;dlgConfirm({icon:'🗑️',tone:'red',title:'حذف الفاتورة من الأرشيف؟',subject:{ini:'🧾',name:'فاتورة '+(f.no||''),meta:f.sup||''},sub:'لا يُعدَّل المخزن؛ الكميات المُدخلة تبقى فيه.',confirmText:'حذف'}).then(function(ok){if(!ok)return;snapshot('حذف فاتورة');v.bills.splice(i,1);SD();invBills();});}
 
 var CHANGELOG = {
-  version: '2.27.0',
+  version: '2.27.1',
   date: '8 ديسمبر 2026',
   items: [
+    {ic:'🖥️', t:'وضع الكمبيوتر لكل الشاشات', d:'يشتغل الآن على نوافذ أصغر وعلى الشاشات المكبَّرة في ويندوز (125% أو 150%): الشريط الجانبي وعرض النافذة كاملاً، والرئيسية بعمودين على الشاشات الأعرض فقط.'},
     {ic:'🖥️', t:'وضع الكمبيوتر', d:'على الكمبيوتر أو الشاشة العريضة يتّسع التطبيق تلقائياً: الأزرار في شريط جانبي على اليمين، والرئيسية في عمودين (الإحصائيات والحصة بجانب قائمة التلاميذ)، وباقي الشاشات بعرض النافذة. ثبّته من Chrome على الكمبيوتر ليفتح كبرنامج مستقل. الهاتف لا يتغيّر.'},
     {ic:'🏅', t:'حصاد الفصل', d:'في «📊 كشوف وإحصاء ← 🏅 حصاد الفصل»: لوحة بصرية جاهزة للطباعة أو PDF — أرقام الفصل (التلاميذ، الحصص، المحاولات، الحضور، المعدل، النجاح)، الأقسام وأوائلها، وصفحة لكل نشاط: من تحسّن بين التشخيصي والتحصيلي، والأكثر تحسّناً، والأفضل ذكوراً وإناثاً.'},
     {ic:'📋', t:'التقدير والإرشادات', d:'في «⚙️ الإعدادات ← 📋 التقدير والإرشادات»: عدّل حدود المعدلات والتقدير والإرشاد لكل مجال، أضف مجالاً أو احذفه، أو طبّق «✨ المقترح» (7 مجالات من ضعيف إلى ممتاز). يظهر في كل الكشوف وExcel، و«↩️ الافتراضي» يرجع للجدول القديم.'},
