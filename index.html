@@ -44,7 +44,7 @@ const firebaseConfig = {
 };
 // ═══════════════════════════════════════════════════════
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp, increment } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
 
 if(firebaseConfig.apiKey){
@@ -53,7 +53,7 @@ if(firebaseConfig.apiKey){
     const auth = getAuth(app);
     const db = getFirestore(app);
     // expose to window for the app code
-    window.FB = { auth, db, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, doc, getDoc, setDoc, serverTimestamp, increment };
+    window.FB = { auth, db, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail, updatePassword, reauthenticateWithCredential, EmailAuthProvider, doc, getDoc, setDoc, serverTimestamp, increment };
     window.dispatchEvent(new Event('fb-ready'));
   }catch(e){ console.warn('Firebase init failed', e); }
 } else {
@@ -1419,6 +1419,7 @@ body:has(#bnw[style*="none"]) #ev-kbbar{left:50%}
             <div><div style="font-size:11px;font-weight:800;color:var(--tx)">🔔 إظهار مؤشر المزامنة</div><div style="font-size:10px;color:var(--tx3);margin-top:2px">نقطة على زر ⚙️ + تنبيه عند تأخر الرفع أكثر من يوم</div></div>
             <div class="tgl" id="sync-ind-tgl" onclick="toggleSyncIndicatorPref()"></div>
           </div>
+          <button onclick="pwOpen()" style="width:100%;padding:9px;margin-bottom:8px;background:var(--p2);border:1px solid var(--ln);border-radius:10px;color:var(--tx);font-family:var(--ff);font-size:11px;font-weight:800;cursor:pointer">🔐 تغيير كلمة السر</button>
           <button onclick="cloudLogout()" style="width:100%;padding:9px;background:rgba(255,89,89,.1);border:1px solid rgba(255,89,89,.25);border-radius:10px;color:#ff5959;font-family:var(--ff);font-size:11px;font-weight:700;cursor:pointer">🚪 تسجيل الخروج</button>
         </div>
         <button id="dev-panel-btn" onclick="openDevPanel()" style="display:none;width:100%;margin-top:10px;padding:11px;background:linear-gradient(135deg,#6d28d9,#a78bfa);border:none;border-radius:11px;color:#fff;font-family:var(--ff);font-size:12px;font-weight:800;cursor:pointer;touch-action:manipulation">🛡️ لوحة تحكم المطوّر</button>
@@ -1761,6 +1762,22 @@ body:has(#bnw[style*="none"]) #ev-kbbar{left:50%}
       <input id="pin-inp" type="password" class="sinp" style="width:100%;text-align:center;font-size:22px;letter-spacing:6px" onkeydown="if(event.key==='Enter')pinOk()">
       <button class="btn btn-g btn-fw" style="margin-top:12px" onclick="pinOk()">تأكيد</button>
       <div id="pin-extra"></div>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="ov-pw">
+  <div class="ov-box" style="max-width:360px">
+    <div class="ov-hd"><span>🔐 تغيير كلمة السر</span><button onclick="closeOv('ov-pw')" class="ov-cl">✕</button></div>
+    <div style="padding:16px">
+      <div id="pw-acc" style="font-size:11px;color:var(--tx3);font-weight:700;margin-bottom:10px;text-align:center"></div>
+      <input id="pw-cur" type="password" class="sinp" autocomplete="current-password" placeholder="كلمة السر الحالية" style="width:100%;margin-bottom:8px">
+      <input id="pw-new" type="password" class="sinp" autocomplete="new-password" placeholder="كلمة السر الجديدة (6 أحرف على الأقل)" style="width:100%;margin-bottom:8px">
+      <input id="pw-new2" type="password" class="sinp" autocomplete="new-password" placeholder="أعد كتابة كلمة السر الجديدة" style="width:100%" onkeydown="if(event.key==='Enter')pwSave()">
+      <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--tx2);font-weight:700;margin-top:8px;cursor:pointer"><input type="checkbox" onchange="['pw-cur','pw-new','pw-new2'].forEach(function(i){document.getElementById(i).type=this.checked?'text':'password';},this)"> إظهار كلمات السر</label>
+      <div id="pw-err" style="font-size:11px;color:var(--red);font-weight:800;min-height:16px;margin-top:6px;text-align:center"></div>
+      <button id="pw-btn" class="btn btn-g btn-fw" style="margin-top:6px" onclick="pwSave()">حفظ كلمة السر الجديدة</button>
+      <div style="text-align:center"><button onclick="pinResetMail()" style="background:none;border:none;color:var(--blu);font-family:var(--ff);font-size:12px;font-weight:800;cursor:pointer;margin-top:8px">نسيت كلمة السر الحالية؟ أرسل رابطاً لإيميلي</button></div>
     </div>
   </div>
 </div>
@@ -2306,6 +2323,28 @@ function pinForgot(){
     .catch(function(){toast('❌ كلمة السر خاطئة','يمكنك طلب رابط إعادة تعيين على إيميلك','er',3500);});
   },{password:true,extra:'<button onclick="pinResetMail()" style="background:none;border:none;color:var(--blu);font-family:var(--ff);font-size:12px;font-weight:800;cursor:pointer;margin-top:4px">نسيت كلمة السر أيضاً؟ أرسل رابطاً لإيميلي</button>'});
 }
+function pwOpen(){
+  if(!FB_USER||!window.FB||!FB.updatePassword){toast('تنبيه','سجّل الدخول بحسابك السحابي أولاً','wa',3000);return;}
+  ['pw-cur','pw-new','pw-new2'].forEach(function(i){var e=document.getElementById(i);e.value='';e.type='password';});
+  document.getElementById('pw-err').textContent='';document.getElementById('pw-acc').textContent=FB_USER.email||'';
+  var b=document.getElementById('pw-btn');b.disabled=false;b.textContent='حفظ كلمة السر الجديدة';
+  openOv('ov-pw');setTimeout(function(){document.getElementById('pw-cur').focus();},250);
+}
+function pwSave(){
+  var cur=document.getElementById('pw-cur').value,nw=document.getElementById('pw-new').value,nw2=document.getElementById('pw-new2').value,err=document.getElementById('pw-err');
+  if(!cur){err.textContent='اكتب كلمة السر الحالية';return;}
+  if(nw.length<6){err.textContent='كلمة السر الجديدة: 6 أحرف على الأقل';return;}
+  if(nw!==nw2){err.textContent='كلمتا السر الجديدتان غير متطابقتين';return;}
+  if(nw===cur){err.textContent='كلمة السر الجديدة هي نفسها الحالية';return;}
+  if(!navigator.onLine){err.textContent='تغيير كلمة السر يحتاج إنترنت';return;}
+  var u=FB.auth.currentUser;if(!u){err.textContent='انتهت الجلسة — سجّل الدخول من جديد';return;}
+  var b=document.getElementById('pw-btn');b.disabled=true;b.textContent='⏳ جارٍ الحفظ…';err.textContent='';
+  FB.reauthenticateWithCredential(u,FB.EmailAuthProvider.credential(u.email,cur))
+  .then(function(){return FB.updatePassword(u,nw);})
+  .then(function(){closeOv('ov-pw');toast('✅ تم','غُيّرت كلمة السر — استعملها في المرة القادمة على كل أجهزتك','su',4000);})
+  .catch(function(e){var c=(e&&e.code)||'';b.disabled=false;b.textContent='حفظ كلمة السر الجديدة';
+    err.textContent=/wrong-password|invalid-credential|invalid-login/.test(c)?'كلمة السر الحالية خاطئة':/weak-password/.test(c)?'كلمة السر الجديدة ضعيفة — اختر أطول':/too-many-requests/.test(c)?'محاولات كثيرة — انتظر قليلاً ثم أعد':/network/.test(c)?'تعذّر الاتصال — تحقق من الإنترنت':'تعذّر التغيير، حاول مرة أخرى';});
+}
 function pinResetMail(){if(!FB_USER||!window.FB)return;FB.sendPasswordResetEmail(FB.auth,FB_USER.email).then(function(){toast('📧 أُرسل','رابط إعادة تعيين كلمة السر على '+FB_USER.email,'su',4000);}).catch(function(){toast('خطأ','تعذّر الإرسال — تحقق من الإنترنت','er',3000);});}
 function rPinRow(){
   var el=document.getElementById('pin-row');if(!el)return;
@@ -2465,8 +2504,8 @@ window.addEventListener('fb-ready',function(){
     FB_USER=user;
     updateCloudUI();
     try{rPinRow();}catch(e){}
-    if(user){authGateHide();var am=document.getElementById('auth-modal');if(am&&am.style.display==='flex')am.style.display='none';checkCloudFresh();usagePing();}
-    else authGateShow();
+    if(user){authGateHide();var am=document.getElementById('auth-modal');if(am&&am.style.display==='flex')am.style.display='none';if(!acctCheck(user))checkCloudFresh();usagePing();}
+    else{_acctHold=false;authGateShow();}
   });
 });
 window.addEventListener('online',function(){authGateShow();});
@@ -2476,12 +2515,12 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 // رفع: بعد كل حفظ محلي (SD)، بفاصل 2 ثانية من التهدئة، إن كان مسجَّل الدخول.
 // تنزيل: عند فتح التطبيق أو العودة إليه، إن وُجدت نسخة سحابية أحدث من آخر نسخة معروفة على هذا الجهاز.
 function scheduleAutoCloudUpload(){
-  if(!FB_USER||!window.FB)return;
+  if(!FB_USER||!window.FB||_acctHold)return;
   clearTimeout(_autoSyncTimer);
   _autoSyncTimer=setTimeout(autoCloudUpload,2000);
 }
 function autoCloudUpload(force,cb){
-  if(!FB_USER||!window.FB||_autoSyncInFlight)return;
+  if(!FB_USER||!window.FB||_autoSyncInFlight||_acctHold)return;
   if(isEmptyData(D))return; // لا نرفع بيانات فارغة فوق السحابة أبداً
   if(!force&&Date.now()<_conflictSnooze)return;
   _autoSyncInFlight=true;var v=_syncVer;
@@ -2519,7 +2558,7 @@ async function askConflict(cd){
 // 🛡️ قبل أي تنزيل تلقائي: إن وُجد تعديل محلي لم يُرفع بعد (نافذة السباق النادرة —
 // إغلاق الجهاز قبل مرور ثانيتَي التهدئة)، اُرفعه أولاً ولا تُنزّل شيئاً فوقه أبداً.
 function checkCloudFresh(){
-  if(!FB_USER||!window.FB)return;
+  if(!FB_USER||!window.FB||_acctHold)return;
   if(isEmptyData(D)){
     // جهاز فارغ: لا نرفع شيئاً — نجلب بياناتك من السحابة إن وُجدت (إلا إن كان الفراغ مقصوداً: مسح/موسم جديد)
     localStorage.removeItem('ss_pendingSync');localStorage.removeItem('ss_pendingSince');
@@ -2540,7 +2579,7 @@ function flushPendingThenCheck(){
 }
 
 function doCheckCloudFresh(force){
-  if(!FB_USER||!window.FB)return;
+  if(!FB_USER||!window.FB||_acctHold)return;
   if(!force&&(_autoSyncInFlight||localStorage.getItem('ss_pendingSync')==='1'))return;
   var ref=FB.doc(FB.db,'teachers',FB_USER.uid);var verStart=_syncVer;
   FB.getDoc(ref).then(function(snap){
@@ -2626,7 +2665,7 @@ function authSubmit(){
   var pass=document.getElementById('auth-pass').value;
   if(!email||!pass){toast('تنبيه','أدخل البريد وكلمة السر','wa');return;}
   if(pass.length<6){toast('تنبيه','كلمة السر 6 أحرف على الأقل','wa');return;}
-  var fn=(AUTH_MODE==='login')?FB.signInWithEmailAndPassword:FB.createUserWithEmailAndPassword;
+  var fn=(AUTH_MODE==='login')?FB.signInWithEmailAndPassword:FB.createUserWithEmailAndPassword;_signupNow=(AUTH_MODE==='signup');
   fn(FB.auth,email,pass).then(function(){
     closeAuthModal();
     toast('✅ مرحباً',AUTH_MODE==='login'?'تم تسجيل الدخول':'تم إنشاء حسابك','su',2500);
@@ -2649,10 +2688,52 @@ function authReset(){
   }).catch(function(){toast('خطأ','تعذّر الإرسال — تحقق من البريد','er');});
 }
 function cloudLogout(){
-  FB.signOut(FB.auth).then(function(){toast('🚪','تم تسجيل الخروج','su',1500);});
+  var out=function(){FB.signOut(FB.auth).then(function(){toast('🚪','تم تسجيل الخروج','su',1500);});};
+  // رفع آخر التعديلات إلى هذا الحساب قبل الخروج (حتى لا تبقى معلّقة فتُنسب لحساب آخر)
+  if(!_acctHold&&FB_USER&&localStorage.getItem('ss_pendingSync')==='1'&&navigator.onLine&&!isEmptyData(D)){toast('☁️','رفع آخر التعديلات قبل الخروج…','su',1500);var done=false;var go=function(){if(!done){done=true;out();}};autoCloudUpload(true,go);setTimeout(go,8000);return;}
+  out();
+}
+// 🔄 تبديل الحساب على الجهاز نفسه: لا رفع ولا تنزيل قبل أن يختار الأستاذ
+var _acctHold=false,_signupNow=false;
+function acctSet(user){localStorage.setItem('ss_acctUid',user.uid);localStorage.setItem('ss_acctEmail',user.email||'');}
+function acctCheck(user){
+  var last=localStorage.getItem('ss_acctUid');
+  if(_signupNow||!last||last===user.uid||isEmptyData(D)){acctSet(user);_signupNow=false;return false;}
+  _acctHold=true;
+  preSyncSave('قبل تبديل الحساب — بيانات '+(localStorage.getItem('ss_acctEmail')||'الحساب السابق'));
+  slog('تبديل حساب: إيقاف المزامنة حتى الاختيار');
+  setTimeout(acctAsk,700);return true;
+}
+async function acctAsk(){
+  if(!_acctHold||!FB_USER)return;
+  var prev=localStorage.getItem('ss_acctEmail')||'حساب آخر';
+  if(await dlgConfirm({tone:'blu',icon:'🔄',title:'دخلت بحساب مختلف',sub:'بيانات هذا الجهاز تخص <b>'+escA(prev)+'</b> — لن يُرفع أو يُنزَّل شيء قبل اختيارك',
+    rows:[['👤','<b>الحساب الآن:</b> '+escA(FB_USER.email||'')],['📱','<b>على الجهاز:</b> '+D.classes.length+' أقسام · '+D.students.length+' تلميذًا (من '+escA(prev)+')'],['🛟','بيانات الجهاز محفوظة في «نسخ الحماية» مهما اخترت']],
+    confirmText:'⬇️ فتح بيانات هذا الحساب (موصى به)',cancelText:'خيارات أخرى'})){acctLoad();return;}
+  if(await dlgConfirm({tone:'red',icon:'⬆️',title:'رفع بيانات الجهاز إلى هذا الحساب؟',sub:'تُستبدل النسخة السحابية لـ <b>'+escA(FB_USER.email||'')+'</b> ببيانات '+escA(prev),
+    rows:[['⚠️','استعمله فقط إن كان هذا الحساب لك وتريد نقل بيانات الجهاز إليه']],typeWord:'استبدال',confirmText:'⬆️ رفع واستبدال',cancelText:'تسجيل الخروج دون تغيير'})){acctAdopt();return;}
+  _acctHold=false;FB.signOut(FB.auth).then(function(){toast('🚪','خرجت دون أي تغيير','su',2500);});
+}
+function acctAdopt(){acctSet(FB_USER);_acctHold=false;localStorage.setItem('ss_cloudRev','0');autoCloudUpload(true,function(ok){toast(ok?'✅ تم الرفع':'خطأ',ok?'بيانات الجهاز صارت في هذا الحساب':'فشل الرفع — تحقق من الإنترنت',ok?'su':'er',3000);});}
+function acctLoad(){
+  if(!FB_USER)return;toast('⬇️','جارٍ فتح بيانات '+(FB_USER.email||'الحساب')+'…','su',1800);
+  FB.getDoc(FB.doc(FB.db,'teachers',FB_USER.uid)).then(async function(snap){
+    var cd=snap.exists()?snap.data():null,nd=null;try{nd=cd&&cd.data?JSON.parse(cd.data):null;}catch(e){}
+    if(!nd||isEmptyData(nd)){
+      if(await dlgConfirm({tone:'blu',icon:'☁️',title:'هذا الحساب فارغ',sub:'لا توجد بيانات محفوظة في '+escA(FB_USER.email||'')+' بعد',rows:[['⬆️','يمكنك رفع بيانات الجهاز إليه، أو الخروج دون تغيير']],confirmText:'⬆️ رفع بيانات الجهاز إليه',cancelText:'تسجيل الخروج دون تغيير'})){acctAdopt();return;}
+      _acctHold=false;FB.signOut(FB.auth);return;}
+    D=nd;normalizeAll();localStorage.setItem('ss_v3',JSON.stringify(D));
+    localStorage.removeItem('ss_pendingSync');localStorage.removeItem('ss_pendingSince');
+    var ct=(cd.updatedAt&&cd.updatedAt.toMillis)?cd.updatedAt.toMillis():Date.now();
+    localStorage.setItem('ss_lastSyncedAt',String(ct));localStorage.setItem('ss_cloudRev',String(cd.rev||0));
+    acctSet(FB_USER);_acctHold=false;S.cid=D.classes[0]?D.classes[0].id:null;
+    try{nav('home');rHome();}catch(e){}
+    toast('✅ '+(FB_USER.email||''),D.classes.length+' أقسام · '+D.students.length+' تلميذًا — بيانات الحساب السابق في 🛟 نسخ الحماية','su',4500);
+  }).catch(function(){toast('خطأ','تعذّر الاتصال — لم يتغير شيء، أعد المحاولة','er',3500);setTimeout(acctAsk,3600);});
 }
 function cloudUpload(){
   if(!FB_USER){toast('تنبيه','سجّل الدخول أولاً','wa');return;}
+  if(_acctHold){acctAsk();return;}
   if(isEmptyData(D)){toast('🛡️ حماية البيانات','لا توجد بيانات لرفعها — لن أستبدل سحابتك ببيانات فارغة','wa',4500);return;}
   clearTimeout(_autoSyncTimer);
   toast('☁️','جارٍ الرفع...','su',1500);
@@ -2662,6 +2743,7 @@ function cloudUpload(){
 
 function cloudDownload(){
   if(!FB_USER){toast('تنبيه','سجّل الدخول أولاً','wa');return;}
+  if(_acctHold){acctAsk();return;}
   toast('⬇️','جارٍ التنزيل...','su',1500);
   var ref=FB.doc(FB.db,'teachers',FB_USER.uid);
   FB.getDoc(ref).then(async function(snap){
@@ -3672,10 +3754,14 @@ function rqImportPreview(){
   RQ.sheets.forEach(function(sh,i){
     if(!sh.ok){h+='<div style="font-size:11px;color:var(--gold);margin-bottom:6px">⚠️ الورقة «'+escA(sh.name)+'» ليست ورقة قسم — تُتجاهل</div>';return;}
     var ex=D.classes.find(function(c){return c.pcode===sh.code;});
+    // اقتراح القسم الموجود: القسم الذي يطابق أغلب أسماء الورقة (يمنع إنشاء نسخة مكررة فارغة)
+    var mt=rqMatchClass(sh);if(!ex&&mt.cls&&mt.n>=Math.max(2,Math.ceil(sh.rows.length*0.5)))ex=mt.cls;
+    var exN=ex?(mt.cls&&mt.cls.id===ex.id?mt.n:rqMatchCount(sh,ex)):0;
     var unk=sh.rows.filter(function(r){return !rqGender(r.mat);});
     h+='<div style="background:var(--p3);border:1px solid var(--ln);border-radius:12px;padding:10px;margin-bottom:8px">'+
       '<div style="font-size:13px;font-weight:900;color:var(--tx)">🏫 '+escA(rqGroupInfo(sh.title).name||sh.code)+' <span style="font-size:10px;color:var(--tx3)">('+escA(sh.code)+')</span> · '+sh.rows.length+' تلميذ <span style="font-size:11px;color:var(--tx3)">('+sh.rows.filter(function(r){return rqGender(r.mat)==='male';}).length+' ذ · '+sh.rows.filter(function(r){return rqGender(r.mat)==='female';}).length+' إ)</span></div>'+
-      '<select id="rq-tg-'+i+'" class="sinp" style="width:100%;margin-top:6px" onchange="document.getElementById(\'rq-new-'+i+'\').style.display=this.value===\'__new\'?\'flex\':\'none\'"><option value="__new">➕ قسم جديد</option><option value="__skip">⏭️ تخطّي هذا القسم</option>'+D.classes.map(function(c){return '<option value="'+c.id+'"'+(ex&&ex.id===c.id?' selected':'')+'>ربط بـ: '+escA(c.name)+'</option>';}).join('')+'</select>'+
+      '<select id="rq-tg-'+i+'" class="sinp" style="width:100%;margin-top:6px" onchange="document.getElementById(\'rq-new-'+i+'\').style.display=this.value===\'__new\'?\'flex\':\'none\';var m=document.getElementById(\'rq-mt-'+i+'\');if(m)m.style.display=this.value===\''+(ex?ex.id:'')+'\'?\'block\':\'none\'"><option value="__new">➕ قسم جديد</option><option value="__skip">⏭️ تخطّي هذا القسم</option>'+D.classes.map(function(c){return '<option value="'+c.id+'"'+(ex&&ex.id===c.id?' selected':'')+'>ربط بـ: '+escA(c.name)+'</option>';}).join('')+'</select>'+
+      (ex?'<div id="rq-mt-'+i+'" style="font-size:11px;font-weight:800;color:var(--g);margin-top:5px">✅ '+exN+' من '+sh.rows.length+' تلميذاً متطابقاً مع «'+escA(ex.name)+'»</div>':'')+
       '<div id="rq-new-'+i+'" style="display:'+(ex?'none':'flex')+';gap:6px;margin-top:6px"><input id="rq-nm-'+i+'" class="sinp" style="flex:1" value="'+escA(rqGroupInfo(sh.title).name||sh.code)+'" placeholder="اسم القسم"><select id="rq-lv-'+i+'" class="sinp">'+['AS1','AS2','AS3'].map(function(l,j){return '<option value="'+l+'"'+(rqGroupInfo(sh.title).level===l?' selected':'')+'>'+(j+1)+' ث</option>';}).join('')+'</select></div>'+
       (unk.length?'<div style="font-size:11px;color:var(--gold);margin-top:6px">⚠️ '+unk.length+' رقم تعريف لا يدل على الجنس — حدّده:</div>'+unk.map(function(r){return '<div style="display:flex;align-items:center;gap:6px;margin-top:4px;font-size:11px"><span style="flex:1;color:var(--tx)">'+escA(r.nom+' '+r.pre)+'</span><select id="rq-g-'+i+'-'+r.r+'" class="sinp" style="padding:4px"><option value="male">ذكر</option><option value="female">أنثى</option></select></div>';}).join(''):'')+
     '</div>';
@@ -3683,6 +3769,10 @@ function rqImportPreview(){
   h+='<button class="btn btn-g btn-fw" onclick="rqImportApply()">✅ تأكيد الاستيراد</button>';
   document.getElementById('rq-title').textContent='📥 استيراد الأقسام من المنصة';document.getElementById('rq-body').innerHTML=h;openOv('ov-rq');
 }
+function rqMatchCount(sh,cls){var cmp=function(n){return impNameKey(n).replace(/\s+/g,'');};var st=D.students.filter(function(x){return x.classId===cls.id;});
+  var keys={};st.forEach(function(x){keys[cmp(x.name)]=1;if(x.matricule)keys['#'+x.matricule]=1;});
+  return sh.rows.filter(function(r){return keys['#'+r.mat]||keys[cmp((r.nom+' '+r.pre).trim())];}).length;}
+function rqMatchClass(sh){var best=null,bn=0;D.classes.forEach(function(c){var n=rqMatchCount(sh,c);if(n>bn){bn=n;best=c;}});return {cls:best,n:bn};}
 function rqImportApply(){
   snapshot('استيراد من المنصة');var added=0,linked=0,newCls=0,approx=[],newN=[];
   RQ.sheets.forEach(function(sh,i){if(!sh.ok)return;var sel=document.getElementById('rq-tg-'+i).value;if(sel==='__skip')return;var cls;
@@ -3715,7 +3805,7 @@ async function rqFill(){
   if(det&&det!==tk){if(await dlgConfirm({tone:'warn',icon:'🖥️',title:'الفصل لا يطابق الملف',sub:'ملف المنصة الذي اخترته يخص فصلاً مختلفاً عن المختار',rows:[['📄','<b>الملف يخص:</b> '+TLB[det]],['👆','<b>أنت اخترت:</b> '+TLB[tk]]],confirmText:'استعمال '+TLB[det]+' (الموصى به)',cancelText:'إبقاء '+TLB[tk]}))tk=det;}
   var sst=RQ.sst.slice();var sstIdx={};sst.forEach(function(t,i){if(!(t in sstIdx))sstIdx[t]=i;});var addedRefs=0;
   function sIdx(t){if(!(t in sstIdx)){sstIdx[t]=sst.length;sst.push(t);}addedRefs++;return sstIdx[t];}
-  var rep={ok:0,ex:0,inc:[],miss:[],left:[],sheets:[]};
+  var rep={ok:0,ex:0,inc:[],miss:[],left:[],sheets:[],dup:[]};
   RQ.sheets.forEach(function(sh){
     if(!sh.ok){rep.sheets.push('⏭️ '+sh.name+': ليست ورقة قسم');return;}
     var xml=sh.xml;var cls=D.classes.find(function(c){return c.pcode===sh.code;});var n0=rep.ok+rep.ex;
@@ -3736,7 +3826,11 @@ async function rqFill(){
       initStu(s);var t=s.terms[tk];var sc=GC(s.classId);var vals;
       if(t.exempted){vals=['معفى','معفى','معفى','معفى','معفى'].map(function(x){return {t:x};});rep.ex++;}
       else{var mc=calcMC(t),fd=calcEval(t,'fard',s.gender,sc.level),te=calcEval(t,'test',s.gender,sc.level),av=calcTerm(t,s.gender,sc.level);
-        if(mc===null||fd===null||te===null||av===null){rep.inc.push(sh.code+': '+full);return;}
+        if(mc===null||fd===null||te===null||av===null){rep.inc.push(sh.code+': '+full);
+          // نسخة مكررة؟ تلميذ بالاسم نفسه في قسم آخر نقاطه مكتملة
+          var tw=D.students.find(function(x){if(x.id===s.id||x.classId===s.classId||x.left||impNameKey(x.name)!==impNameKey(s.name))return false;initStu(x);var u=x.terms[tk],xc=GC(x.classId);return xc&&!u.exempted&&calcTerm(u,x.gender,xc.level)!==null;});
+          if(tw){var c1=GC(s.classId),c2=GC(tw.classId);rep.dup.push((c1?c1.name:'?')+' ← '+(c2?c2.name:'?'));}
+          return;}
         var gi=gradeInfo(av);vals=[{n:mc},{n:fd},{n:te},{t:gi.g},{t:gi.a}];rep.ok++;}
       ['E','F','G','H','I'].forEach(function(col,k){xml=rqSetCell(xml,r.r,col,vals[k],sIdx);});
     });
@@ -3769,6 +3863,7 @@ function rqSetCell(xml,r,col,val,sIdx){
 function rqReport(rep,blob,tk){
   var li=function(a){return a.map(function(x){return '<div>• '+escA(x)+'</div>';}).join('');};
   var h='<div style="font-size:13px;font-weight:900;color:var(--g);margin-bottom:6px">'+TLB[tk]+' · مُلئ '+rep.ok+' تلميذ'+(rep.ex?' · '+rep.ex+' معفى':'')+'</div>'+
+    (rep.dup&&rep.dup.length?(function(){var u={};rep.dup.forEach(function(x){u[x]=(u[x]||0)+1;});return '<div style="background:var(--gob);border:1.5px solid var(--gold);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:12px;color:var(--tx);font-weight:700;line-height:1.7"><div style="font-weight:900;color:var(--gold);margin-bottom:4px">⚠️ يبدو أن لديك أقساماً مكررة</div>'+rep.dup.length+' تلميذاً نقاطهم فارغة هنا ومكتملة في قسم آخر بالاسم نفسه:'+Object.keys(u).map(function(k){return '<div>• '+escA(k)+' ('+u[k]+')</div>';}).join('')+'<div style="margin-top:4px;color:var(--tx2)">الحل: احذف القسم الفارغ (يذهب للسلة)، ثم أعد 📥 الاستيراد واختر «ربط بـ:» قسمك الأصلي، ثم أعد التعبئة.</div></div>';})():'')+
     '<div style="font-size:12px;color:var(--tx2);font-weight:700;line-height:1.8;margin-bottom:8px">'+rep.sheets.map(escA).join('<br>')+'</div>'+
     (rep.inc.length?'<div style="font-size:12px;font-weight:800;color:var(--gold);margin-top:6px">⏳ نقاط غير مكتملة (تُركت فارغة): '+rep.inc.length+'</div><div style="font-size:11px;color:var(--tx3);max-height:120px;overflow:auto">'+li(rep.inc)+'</div>':'')+
     (rep.miss.length?'<div style="font-size:12px;font-weight:800;color:var(--red);margin-top:6px">❓ غير موجود في التطبيق (تُرك فارغاً): '+rep.miss.length+'</div><div style="font-size:11px;color:var(--tx3);max-height:120px;overflow:auto">'+li(rep.miss)+'</div>':'')+
