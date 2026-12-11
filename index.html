@@ -11076,7 +11076,7 @@ function invReport(kind){var v=invD(),h='',title='';
     h=invHead(title,todayStr())+(o.length?invGTable(o,['#','الفئة','الكمية الخارجة'],function(x){return [[x.out,x.out]];},[0]):'<p style="text-align:center">لا وسائل خارجة حالياً</p>')+invSigsTh();}
   else if(kind==='bd'||kind==='bds'){var sc=kind==='bds';var l=(sc?v.sc:v.th).filter(function(x){return x.bad+x.lost+(x.wo||0)>0;});title='التالف والمفقود والمشطوب';
     h=invHead(title,(sc?'مخزن المؤسسة':'مخزن الأستاذ: '+ie(D.settings.teacher||'—'))+' · '+todayStr())+(l.length?invGTable(l,['#','الفئة','تالف','مفقود','مشطوب'],function(x){return [[x.bad,x.bad],[x.lost,x.lost],[x.wo||0,x.wo||0]];},[0,1,2]):'<p style="text-align:center">لا تالف ولا مفقود ولا مشطوب ✅</p>')+(sc?invSigsSc():invSigsTh());}
-  else if(kind==='inv'||kind==='invf'){title='فاتورة شراء';h=invBillHtml(kind==='invf'?invBill():null);}
+  else if(kind==='inv'||kind==='invf'){openGradeSheetPDF(invBillHtml(kind==='invf'?invBill():null),'فاتورة شراء');return;}
   openGradeSheetPDF('<div class="page iv-pg" data-nofit="1">'+h+invFoot()+'</div>',title);}
 
 
@@ -11246,14 +11246,59 @@ function invSlips(){var l=invD().slips;
 
 // ─── فاتورة الشراء: ترقيم · إدخال إلى المخزن · الأرشيف ───
 function invBill(){var v=invD();if(!v.bill)v.bill={sup:'',no:invNo('bl'),dt:todayKey(),rows:[{d:'',q:'',p:''}]};return v.bill;}
-function invBillOut(b){openGradeSheetPDF('<div class="page iv-pg" data-nofit="1">'+invBillHtml(b)+invFoot()+'</div>','فاتورة شراء'+(b&&b.no?' '+String(b.no).replace('/','-'):''));}
-function invBillHtml(b){var rows='',tot=0,N=Math.max(14,b?b.rows.length:0);
-  for(var i=0;i<N;i++){var r=b&&b.rows[i];var a=r?invBillAmt(r):0;tot+=a;var has=r&&(r.d||r.q||r.p);
-    rows+='<tr class="bl"><td>'+(i+1)+'</td><td class="l" style="text-align:right">'+(r?ie(r.d):'')+'</td><td>'+(r&&r.q!==''?ie(r.q):'')+'</td><td>'+(r&&r.p!==''?ie(r.p):'')+'</td><td>'+(has&&a?iN(a):'')+'</td></tr>';}
-  var h=invD().hdr;
-  return invHead('فاتورة شراء','')+'<div class="row" style="margin:6px 0 10px"><span><strong>المورد:</strong> '+(b&&b.sup?ie(b.sup):'..............................')+'</span><span><strong>رقم الفاتورة:</strong> '+(b&&b.no?ie(b.no):'............')+'</span><span><strong>التاريخ:</strong> '+(b?invBillDt(b.dt):'....../....../............')+'</span></div>'+
-    '<table class="fx"><thead><tr><th style="width:36px">الرقم</th><th>البيان</th><th style="width:46px">الكمية</th><th style="width:62px">سعر الوحدة</th><th style="width:72px">المبلغ (دج)</th></tr></thead><tbody>'+rows+'<tr class="tot bl"><td colspan="4" style="text-align:left;padding-left:12px">المجموع</td><td>'+(b&&tot?iN(tot):'')+'</td></tr></tbody></table>'+
-    invSig([['الأستاذ المنسق',D.settings.teacher],['المورد',b?b.sup:''],['المقتصد',bursarName()],['المدير',dirName()]]);}
+function invBillOut(b){openGradeSheetPDF(invBillHtml(b),'فاتورة شراء'+(b&&b.no?' '+String(b.no).replace('/','-'):''));}
+// تصميم «دفتر الطلبيات»: نسختان (أصلية بيضاء + وردية للمصلحة المالية) · 20 سطراً في الصفحة
+function invBillHtml(b){var st=D.settings,PER=20;
+  var rows=b?b.rows.filter(function(r){return r.d||r.q||r.p;}):[];var tot=0;rows.forEach(function(r){tot+=invBillAmt(r);});
+  var NP=Math.max(1,Math.ceil(rows.length/PER));
+  var sup=b&&b.sup?b.sup:'',sp=(sup&&invD().sups.find(function(x){return x.n===sup;}))||null,tel=sp&&sp.p?sp.p:'';
+  var dots='<i class="bl-dt"></i>',num=function(v){return '<span style="display:inline-block;direction:ltr;unicode-bidi:isolate">'+v+'</span>';};
+  var css='<style>.bl-pg{height:1100px;padding:26px 34px 18px!important;min-height:0!important;overflow:hidden;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:border-box}'+
+    '.bl-pg.pk{background:#f6bfd5!important}.bl-pg .cp{display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#555}'+
+    '.bl-pg .gv{text-align:center;font-size:11px;font-weight:700;line-height:1.55;color:#222}'+
+    '.bl-pg .hd{display:flex;align-items:center;gap:16px;margin-top:6px}.bl-pg .lg{width:92px;text-align:center;flex:none}'+
+    '.bl-pg .lg .sq{width:70px;height:70px;margin:0 auto;border-radius:12px;background:url(icon-192.png) center/cover;box-shadow:5px 5px 0 #111}'+
+    '.bl-pg .lg .b1{font-weight:900;font-size:14px;margin-top:7px;direction:ltr}.bl-pg .lg .b2{font-weight:700;font-size:9px;margin-top:-2px;direction:ltr;color:#444}'+
+    '.bl-pg .tt{flex:1;text-align:left}.bl-pg .tt h1{font-weight:900;font-size:31px;line-height:1.15;margin:0;border:0;padding:0;color:#111}'+
+    '.bl-pg .tt .s1{font-weight:700;font-size:14px;margin-top:3px}.bl-pg .tt .s2{font-weight:700;font-size:12.5px}'+
+    '.bl-pg .bd{display:flex;justify-content:space-between;align-items:flex-start;margin-top:12px}.bl-pg .lf{width:50%}'+
+    '.bl-pg .dt{font-size:13px;font-weight:700;border-bottom:1.2px solid #111;padding-bottom:2px;width:80%}'+
+    '.bl-pg .bg{font-weight:900;font-size:25px;margin-top:6px;line-height:1.15}.bl-pg .no{font-weight:900;font-size:16px;margin-right:30px}'+
+    '.bl-pg .cl{width:45%;border:1.6px solid #111;border-radius:12px;padding:5px 12px;font-size:12.5px;font-weight:700;line-height:1.95}'+
+    '.bl-pg .cl div{border-bottom:1px dotted #555;white-space:nowrap;overflow:hidden;display:flex;gap:4px}.bl-pg .cl div:last-child{border:0}'+
+    '.bl-pg .bl-dt{flex:1;display:inline-block}'+
+    '.bl-pg table.bt{width:100%;border-collapse:separate;border-spacing:0;border:1.6px solid #111;border-radius:12px;margin:10px 0 0;position:relative;z-index:1;background:transparent;table-layout:fixed}'+
+    '.bl-pg table.bt th{font-size:11.5px;font-weight:700;padding:3px 4px;border:0;border-bottom:1.6px solid #111;border-left:1.6px solid #111;background:transparent;color:#111}'+
+    '.bl-pg table.bt td{height:27px;font-size:12px;font-weight:700;text-align:center;border:0;border-left:1.6px solid #111;border-bottom:1px dotted #444;padding:0 6px;background:transparent;color:#111;word-break:break-word}'+
+    '.bl-pg table.bt tr td:last-child,.bl-pg table.bt tr th:last-child{border-left:0}.bl-pg table.bt tr:last-child td{border-bottom:0}'+
+    '.bl-pg table.bt td.n{font-size:11.5px}.bl-pg table.bt td.d{text-align:right;line-height:1.25}'+
+    '.bl-pg .wm{position:absolute;left:50%;top:600px;transform:translate(-50%,-50%);text-align:center;opacity:.06;z-index:0;pointer-events:none}'+
+    '.bl-pg .wm .sq{width:180px;height:180px;margin:0 auto;border-radius:28px;background:#111}.bl-pg .wm .t{font-weight:900;font-size:72px;direction:ltr;margin-top:-8px;color:#111}'+
+    '.bl-pg .tr{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:8px}.bl-pg .tr .l{font-weight:900;font-size:18px}'+
+    '.bl-pg .tr .x{min-width:200px;border:1.6px solid #111;border-radius:12px;padding:2px 14px;font-weight:900;font-size:16px;text-align:center}'+
+    '.bl-pg .rc{font-size:12.5px;font-weight:700;margin-top:6px;display:flex;gap:6px}.bl-pg .rc i{flex:0 0 340px;border-bottom:1.3px dotted #111}'+
+    '.bl-pg .sg{display:flex;justify-content:space-between;margin-top:12px;text-align:center;font-size:11.5px;font-weight:700}'+
+    '.bl-pg .sg>div{width:23%}.bl-pg .sg .ln{height:40px;border-bottom:1px dashed #777;margin:3px 10px}.bl-pg .sg .nm{font-size:10.5px;color:#333;min-height:14px}'+
+    '.bl-pg .cn{text-align:center;font-size:13px;font-weight:800;margin-top:14px;color:#333}'+
+    '.bl-pg .ft{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:9px;color:#777;direction:ltr}</style>';
+  var head=function(cp,pi){return '<div class="cp"><span>'+cp+'</span><span>'+(NP>1?'صفحة '+num((pi+1)+' / '+NP):'')+'</span></div>'+
+    '<div class="gv">الجمهورية الجزائرية الديمقراطية الشعبية<br>وزارة التربية الوطنية · مديرية التربية'+(wilayaName()?' لولاية '+ie(wilayaName()):'')+'</div>'+
+    '<div class="hd"><div class="lg"><div class="sq"></div><div class="b1">Smart_Sport</div><div class="b2">Delbaz_EPS</div></div>'+
+    '<div class="tt"><h1>'+(ie(st.school)||'المؤسسة: ..............................')+'</h1><div class="s1">مصلحة التربية البدنية والرياضية</div><div class="s2">تسيير العتاد الرياضي'+(st.year?' · السنة الدراسية '+num(ie(st.year)):'')+'</div></div></div>'+
+    '<div class="bd"><div class="lf"><div class="dt">التاريخ: '+num(b?invBillDt(b.dt):'....../....../............')+'</div><div class="bg">فاتــورة شــراء</div><div class="no">رقم: '+(b&&b.no?num(ie(b.no)):'....................')+'</div></div>'+
+    '<div class="cl"><div>المورد: '+(sup?ie(sup):dots)+'</div><div>الهاتف: '+(tel?num(ie(tel)):dots)+'</div><div>العنوان: '+dots+'</div></div></div>';};
+  var page=function(pk,cp,pi){var t='';for(var i=pi*PER;i<pi*PER+PER;i++){var r=rows[i],a=r?invBillAmt(r):0;
+      t+='<tr><td class="n">'+num(String(i+1).padStart(2,'0'))+'</td><td class="d">'+(r?ie(r.d):'')+'</td><td>'+(r&&r.q!==''?num(ie(r.q)):'')+'</td><td>'+(r&&r.p!==''?num(iN(parseFloat(r.p)||0)):'')+'</td><td>'+(r&&a?num(iN(a)):'')+'</td></tr>';}
+    var last=pi===NP-1;
+    return '<div class="page bl-pg'+(pk?' pk':'')+'" data-nofit="1">'+head(cp,pi)+'<div class="wm"><div class="sq"></div><div class="t">Smart_Sport</div></div>'+
+      '<table class="bt"><thead><tr><th style="width:40px">الرقم</th><th>البيان</th><th style="width:78px">الكمية</th><th style="width:100px">سعر الوحدة</th><th style="width:118px">المبلغ (دج)</th></tr></thead><tbody>'+t+'</tbody></table>'+
+      (last?'<div class="tr"><span class="l">المجموع:</span><span class="x">'+(b&&tot?num(iN(tot))+' دج':'')+'</span></div>'+
+        '<div class="rc">استلمها وأكّد صحتها السيد:<i></i></div>'+
+        '<div class="sg">'+[['الأستاذ المنسق',st.teacher],['المورد',sup],['المقتصد',bursarName()],['المدير',dirName()]].map(function(x,k){return '<div>'+x[0]+'<div class="nm">'+ie(x[1]||'')+'</div><div class="ln"></div>'+(k===3?'الإمضاء والختم':'الإمضاء')+'</div>';}).join('')+'</div>'
+       :'<div class="cn">يُتبع في الصفحة الموالية ←</div>')+
+      '<div class="ft">Smart_Sport · Delbaz_EPS · '+todayStr()+'</div></div>';};
+  var out=css;[[false,'النسخة الأصلية'],[true,'نسخة المصلحة المالية']].forEach(function(c){for(var pi=0;pi<NP;pi++)out+=page(c[0],c[1],pi);});
+  return out;}
 function invBillOpen(){var b=invBill();
   invSheet('<div class="shtt">✍️ فاتورة شراء</div>'+
   '<div class="fld"><label>المورد</label><input type="text" id="bl-sup" list="dl-bs" value="'+escA(b.sup)+'" onchange="invBillSave()" autocomplete="off"><datalist id="dl-bs">'+invD().sups.map(function(s){return '<option value="'+escA(s.n)+'">';}).join('')+'</datalist></div>'+
