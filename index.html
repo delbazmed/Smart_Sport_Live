@@ -1519,7 +1519,7 @@ body:has(#bnw[style*="none"]) #ev-kbbar{left:50%}
         <div class="ail">التطبيق الاحترافي لأساتذة التربية البدنية والرياضية</div>
         <div style="height:14px"></div>
         <div class="ail">المطور: <strong style="color:var(--g)">Delbaz_Med</strong></div>
-        <div class="ail">الإصدار: <strong style="color:var(--gold)">2.27.1 · 8 ديسمبر 2026</strong></div>
+        <div class="ail">الإصدار: <strong style="color:var(--gold)">2.28.0 · 14 ديسمبر 2026</strong></div>
         <button onclick="showWhatsNewModal(true)" style="margin-top:10px;padding:9px 16px;border-radius:10px;border:1px solid var(--ln);background:var(--p3);color:var(--tx);font-family:var(--ff);font-size:12px;font-weight:800;cursor:pointer">📜 سجل التغييرات</button>
         <div class="ail" style="margin-top:8px">EPS · DZ · 2026</div>
       </div>
@@ -11381,9 +11381,10 @@ function invBillRe(i){var f=invD().bills[i];if(!f)return;invBillOut({sup:f.sup,n
 function invBillRm(i){var v=invD(),f=v.bills[i];if(!f)return;dlgConfirm({icon:'🗑️',tone:'red',title:'حذف الفاتورة من الأرشيف؟',subject:{ini:'🧾',name:'فاتورة '+(f.no||''),meta:f.sup||''},sub:'لا يُعدَّل المخزن؛ الكميات المُدخلة تبقى فيه.',confirmText:'حذف'}).then(function(ok){if(!ok)return;snapshot('حذف فاتورة');v.bills.splice(i,1);SD();invBills();});}
 
 var CHANGELOG = {
-  version: '2.27.1',
-  date: '8 ديسمبر 2026',
+  version: '2.28.0',
+  date: '14 ديسمبر 2026',
   items: [
+    {ic:'🗑️', t:'طلب حذف الحساب', d:'في «⚙️ الإعدادات ← ☁️ المزامنة والنسخ الاحتياطي ← 🗑️ طلب حذف الحساب»: بكلمة السر وكتابة «حذف» يُحذف حسابك ونسختك السحابية نهائياً، وتبقى بيانات الهاتف. ويمكن الحذف أيضاً من صفحة delete-account.html في الموقع، وصفحة «سياسة الخصوصية» الكاملة متاحة من نافذة الخصوصية.'},
     {ic:'🖥️', t:'وضع الكمبيوتر لكل الشاشات', d:'يشتغل الآن على نوافذ أصغر وعلى الشاشات المكبَّرة في ويندوز (125% أو 150%): الشريط الجانبي وعرض النافذة كاملاً، والرئيسية بعمودين على الشاشات الأعرض فقط.'},
     {ic:'🖥️', t:'وضع الكمبيوتر', d:'على الكمبيوتر أو الشاشة العريضة يتّسع التطبيق تلقائياً: الأزرار في شريط جانبي على اليمين، والرئيسية في عمودين (الإحصائيات والحصة بجانب قائمة التلاميذ)، وباقي الشاشات بعرض النافذة. ثبّته من Chrome على الكمبيوتر ليفتح كبرنامج مستقل. الهاتف لا يتغيّر.'},
     {ic:'🏅', t:'حصاد الفصل', d:'في «📊 كشوف وإحصاء ← 🏅 حصاد الفصل»: لوحة بصرية جاهزة للطباعة أو PDF — أرقام الفصل (التلاميذ، الحصص، المحاولات، الحضور، المعدل، النجاح)، الأقسام وأوائلها، وصفحة لكل نشاط: من تحسّن بين التشخيصي والتحصيلي، والأكثر تحسّناً، والأفضل ذكوراً وإناثاً.'},
