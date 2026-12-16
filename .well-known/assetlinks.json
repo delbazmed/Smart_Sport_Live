@@ -3,6 +3,9 @@
   "target": {
     "namespace": "android_app",
     "package_name": "app.web.smartsport32_b6d0a.twa",
-    "sha256_cert_fingerprints": ["F0:2E:8E:50:21:9F:6C:2C:E9:2C:02:FD:21:EB:84:44:84:0A:69:1E:5C:82:A8:2B:6F:C0:C0:91:C8:C6:34:3A"]
+    "sha256_cert_fingerprints": [
+      "F0:2E:8E:50:21:9F:6C:2C:E9:2C:02:FD:21:EB:84:44:84:0A:69:1E:5C:82:A8:2B:6F:C0:C0:91:C8:C6:34:3A",
+      "21:A8:50:1C:AF:36:CA:88:0F:4E:ED:8F:92:93:52:D3:1C:46:6C:9C:51:46:9B:14:FE:C4:79:7F:94:05:F3:9F"
+    ]
   }
 }]
