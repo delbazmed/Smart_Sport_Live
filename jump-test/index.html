@@ -19,10 +19,10 @@ label.f{display:flex;align-items:center;justify-content:space-between;gap:10px;m
 #cam video,#ov{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #msg{position:absolute;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);border-radius:18px;padding:6px 22px;text-align:center;white-space:nowrap;background:#fdeaea;color:var(--r);transition:background .2s}
 #msg b{display:block;font-size:23px;font-weight:900;line-height:1.4}#msg small{font-size:14px}
-#msg.y{background:#fff3cf;color:var(--y)}#msg.g{background:#dff5e7;color:var(--gd)}
+#msg.b{background:#e3f1fb;color:#23648f}#msg.y{background:#fff3cf;color:var(--y)}#msg.g{background:#dff5e7;color:var(--gd)}
 .chip{position:absolute;background:#fff;border-radius:14px;padding:5px 14px;font-weight:900;font-size:16px;bottom:calc(16px + env(safe-area-inset-bottom))}
 #cn{right:calc(14px + env(safe-area-inset-right))}#hg{left:calc(14px + env(safe-area-inset-left))}
-#shot{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:78px;height:78px;border-radius:50%;border:7px solid #fff;background:#b9c6c0;padding:0}#shot.g{background:var(--g)}
+#shot{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:78px;height:78px;border-radius:50%;border:7px solid #fff;background:#b9c6c0;padding:0}#shot.g{background:var(--g)}#shot.b{background:#5aa9dc}
 .x{position:absolute;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));min-height:44px;width:44px;padding:0;background:#fff;font-size:20px}
 #im{position:absolute;inset:0;width:100%;height:100%}#lp{position:absolute;top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));width:150px;height:150px;border-radius:50%;border:4px solid #fff;box-shadow:0 3px 14px #0003;background:#ddd}
 #pk{position:absolute;top:calc(12px + env(safe-area-inset-top));left:calc(172px + env(safe-area-inset-left));right:calc(68px + env(safe-area-inset-right));display:flex;gap:6px}
@@ -35,7 +35,8 @@ table{width:100%;border-collapse:collapse;text-align:center}th{font-size:13px;co
 .n{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;display:inline-block}.ft{text-align:center;color:var(--s);font-size:13px}
 </style></head><body>
 <main id="home" class="v on"><h1>تجربة قياس الوثب بالصورة</h1><p class="sub">صفحة تجريبية منفصلة عن التطبيق</p>
-<section class="c bl"><h2>قبل البدء</h2><ol><li>ضع قمعاً برتقالياً عند حافة لوحة الارتقاء، والثاني على بعد 6 م موازياً للممر.</li><li>ضع علامة في الرمل وقِس بُعدها عن اللوحة بالمتر.</li><li>أمسك الهاتف أفقياً في مستوى العينين، وارجع حتى ترى القمعين.</li></ol></section>
+<section class="c bl"><h2>قبل البدء</h2><ol><li>ضع قمعاً عند حافة لوحة الارتقاء، والثاني على بعد 6 م موازياً للممر. أي لون يصلح، والكبير أحسن.</li><li>ضع علامة في الرمل وقِس بُعدها عن اللوحة بالمتر.</li><li>أمسك الهاتف أفقياً في مستوى العينين، وارجع حتى ترى القمعين.</li></ol></section>
+<section class="c ye"><h2>في البيت</h2>ضع قمعين أو قارورتين على بعد 3 م، واكتب 3 في خانة المسافة. قِس من وسط الأول إلى وسط الثاني.</section>
 <section class="c"><label class="f">المسافة بين القمعين (م)<input id="D" inputmode="decimal" value="6.00"></label>
 <div style="margin-bottom:6px">أين تظهر اللوحة وأنت واقف؟</div><div class="sg" id="sd"><button data-s="R">على اليمين</button><button data-s="L">على اليسار</button></div></section>
 <button class="go" id="st">افتح الكاميرا</button><p class="ft" id="er" style="color:var(--r);font-size:16px"></p>

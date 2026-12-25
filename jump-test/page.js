@@ -1,7 +1,7 @@
 const $=i=>document.getElementById(i),K='ss_jumptest_v1',num=s=>parseFloat(String(s).replace(',','.').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
-let S={D:6,side:'R',hue:20,k:.74,rows:[]};try{S={...S,...JSON.parse(localStorage.getItem(K)||'{}')}}catch(e){}
+let S={D:6,side:'R',k:.74,rows:[]};try{S={...S,...JSON.parse(localStorage.getItem(K)||'{}')}}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}},photos={},vd=$('vd'),ov=$('ov'),small=document.createElement('canvas');
-let stream=null,loop=0,ori=[],det=null,shot=null,sel=2,last='',lastAt=0,ac=null,wake=null;
+let col=null,prev=null,stream=null,loop=0,ori=[],det=null,shot=null,sel=2,last='',lastAt=0,ac=null,wake=null;
 const show=i=>{document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id==i));scrollTo(0,0)};
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove('on'),2600)};
 const ang=()=>(screen.orientation&&screen.orientation.angle)??(window.orientation||0);
@@ -20,36 +20,35 @@ function stop(){cancelAnimationFrame(loop);if(stream)stream.getTracks().forEach(
 function box(w,h,W,H){const s=Math.min(W/w,H/h);return{s,x:(W-w*s)/2,y:(H-h*s)/2}}
 let tk=0;function tick(){loop=requestAnimationFrame(tick);const n=performance.now();if(n-tk<160||!vd.videoWidth)return;tk=n;
   const w=vd.videoWidth,h=vd.videoHeight,q=640/Math.max(w,h),sw=small.width=Math.round(w*q),sh=small.height=Math.round(h*q),x=small.getContext('2d',{willReadFrequently:true});x.drawImage(vd,0,0,sw,sh);
-  const T=tilt(300),r=JC.cones(x.getImageData(0,0,sw,sh).data,sw,sh,S.hue,T&&T.U,S.k);det=r.pair;let H=null;
+  const T=tilt(300),r=JC.cones(x.getImageData(0,0,sw,sh).data,sw,sh,col,T&&T.U,S.k,S.D);{const p=r.pair;det=p&&prev&&p.every((c,i)=>Math.hypot(c.x-prev[i].x,c.y-prev[i].y)<sw*.12)?p:null;prev=p}let H=null;
   if(det&&T){const v=JC.solve({A:[det[0].x,det[0].y],B:[det[1].x,det[1].y],w:sw,h:sh,U:T.U,D:S.D,k:S.k});H=v&&v.h}
-  const seen=det?2:Math.min(1,r.all.length);let st;
+  let st;
   if(!ori.length)st=['r','حساس الميل لا يعمل','جرّب هاتفاً آخر أو متصفح Chrome'];
   else if(T&&Math.abs(T.U[0])>.45)st=['y','أمسك الهاتف أفقياً','فعّل التدوير التلقائي للشاشة'];
-  else if(!det)st=['r','ارجع إلى الخلف حتى يظهر القمعان',seen?'يظهر قمع واحد':'إن كانا ظاهرين: المس أحدهما ليتعلّم لونه'];
+  else if(!det)st=['b','اجعل القمعين داخل الصورة','ظاهران؟ التقط، ثم المسهما في الصورة'];
   else if(H&&H<1.5)st=['y','ارفع الهاتف','الارتفاع المناسب: 1.5 م فأكثر'];
   else if(det[1].x-det[0].x<sw*.55)st=['y','اقترب قليلاً','القمعان بعيدان'];
   else if(T&&T.shake>.8)st=['y','ثبّت يدك','الهاتف يتحرك'];
   else st=['g','جاهز · التقط','القمعان ظاهران والارتفاع مناسب'];
-  $('msg').className=st[0];$('msg').children[0].textContent=st[1];$('msg').children[1].textContent=st[2];$('shot').className=st[0]=='g'?'g':'';
-  $('cn').innerHTML='القمعان <span class="n">'+seen+' / 2</span>';$('hg').innerHTML='الارتفاع '+(H?'<span class="n">'+H.toFixed(1)+'</span> م':'؟');
-  if(st[1]!=last){last=st[1];lastAt=n;beep.p=1}else if(beep.p&&n-lastAt>450){beep.p=0;if(st[0]=='g'){beep(1050,1);navigator.vibrate&&navigator.vibrate(80)}else if(st[0]=='y')beep(620,2);else beep(300,1)}
+  $('msg').className=st[0];$('msg').children[0].textContent=st[1];$('msg').children[1].textContent=st[2];$('shot').className=st[0];
+  $('cn').innerHTML=det?'القمعان ✓':'القمعان ؟';$('hg').innerHTML='الارتفاع '+(H?'<span class="n">'+H.toFixed(1)+'</span> م':'؟');
+  if(st[1]!=last){last=st[1];lastAt=n;beep.p=1}else if(beep.p&&n-lastAt>450){beep.p=0;if(st[0]=='g'){beep(1050,1);navigator.vibrate&&navigator.vibrate(80)}else if(st[0]=='y')beep(620,2);else if(st[0]=='r')beep(300,1)}
   const R=devicePixelRatio||1,W=ov.width=ov.clientWidth*R,Hh=ov.height=ov.clientHeight*R,b=box(sw,sh,W,Hh),c=ov.getContext('2d');if(det){c.strokeStyle='#2fae66';c.lineWidth=4*R;for(const d of det){c.beginPath();c.arc(b.x+(d.x0+d.x1)/2*b.s,b.y+(d.y0+d.y1)/2*b.s,Math.max(22*R,d.bh*b.s*.8),0,7);c.stroke()}}}
 ov.addEventListener('pointerdown',e=>{const b=box(small.width,small.height,ov.clientWidth,ov.clientHeight),x=Math.round((e.offsetX-b.x)/b.s),y=Math.round((e.offsetY-b.y)/b.s);if(x<2||y<2||x>small.width-3||y>small.height-3)return;
-  const d=small.getContext('2d').getImageData(x-2,y-2,5,5).data;let r=0,g=0,l=0;for(let i=0;i<100;i+=4){r+=d[i];g+=d[i+1];l+=d[i+2]}const M=Math.max(r,g,l),dd=M-Math.min(r,g,l);if(dd<M*.45){toast('اللون باهت، المس وسط القمع');return}
-  let q=M==r?60*(((g-l)/dd)%6):M==g?60*((l-r)/dd+2):60*((r-g)/dd+4);S.hue=(q+360)%360;save();toast('تعلّمت لون القمع')});
+  const d=small.getContext('2d').getImageData(x-1,y-1,3,3).data,c=[0,0,0];for(let i=0;i<36;i+=4)for(let j=0;j<3;j++)c[j]+=d[i+j]/9;col=c;prev=null;toast('أبحث عن قمعين بهذا اللون')});
 $('shot').onclick=()=>{const T=tilt(250);if(!T||!vd.videoWidth){toast('لا يوجد ميل من الهاتف بعد');return}const w=vd.videoWidth,h=vd.videoHeight,c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(vd,0,0);
-  const q=w/small.width;let p=det?det.map(d=>[d.x*q,d.y*q]):[[w*.15,h*.6],[w*.85,h*.6]];if(S.side=='R')p.reverse();
+  const q=w/small.width;let p=det?det.map(d=>[d.x*q,d.y*q]):[null,null];if(S.side=='R')p.reverse();
   const tr=stream.getVideoTracks()[0],cs=tr.getSettings?tr.getSettings():{};shot={c,w,h,U:T.U,shake:T.shake,p:[p[0],p[1],null],auto:!!det,lens:tr.label,zoom:cs.zoom};
-  beep(1300,1);stop();sel=det?2:0;$('tr').value='';show('rev');draw();toast(det?'المس أقرب أثر للوحة':'المس قاعدة قمع اللوحة')};
-const val=()=>shot&&shot.p[2]?JC.solve({A:shot.p[0],B:shot.p[1],Q:shot.p[2],w:shot.w,h:shot.h,U:shot.U,D:S.D,k:S.k}):null;
+  beep(1300,1);stop();sel=det?2:0;$('tr').value='';show('rev');draw();toast(det?'المس أقرب أثر للوحة':'المس وسط قاعدة قمع اللوحة')};
+const val=()=>shot&&shot.p.every(Boolean)?JC.solve({A:shot.p[0],B:shot.p[1],Q:shot.p[2],w:shot.w,h:shot.h,U:shot.U,D:S.D,k:S.k}):null;
 function draw(){if(!shot)return;const R=devicePixelRatio||1,cv=$('im'),W=cv.width=cv.clientWidth*R,H=cv.height=cv.clientHeight*R,x=cv.getContext('2d'),b=box(shot.w,shot.h,W,H);x.drawImage(shot.c,b.x,b.y,shot.w*b.s,shot.h*b.s);
-  const col=['#2b6f9e','#2b6f9e','#e05252'],P=p=>[b.x+p[0]*b.s,b.y+p[1]*b.s];x.lineWidth=2*R;x.strokeStyle='#2f7fd1';x.setLineDash([8*R,6*R]);x.beginPath();x.moveTo(...P(shot.p[0]));x.lineTo(...P(shot.p[1]));x.stroke();x.setLineDash([]);
+  const col=['#2b6f9e','#2b6f9e','#e05252'],P=p=>[b.x+p[0]*b.s,b.y+p[1]*b.s];x.lineWidth=2*R;x.strokeStyle='#2f7fd1';x.setLineDash([8*R,6*R]);if(shot.p[0]&&shot.p[1]){x.beginPath();x.moveTo(...P(shot.p[0]));x.lineTo(...P(shot.p[1]));x.stroke()}x.setLineDash([]);
   shot.p.forEach((p,i)=>{if(!p)return;const a=P(p);x.beginPath();x.arc(a[0],a[1],(i==sel?9:6)*R,0,7);x.fillStyle=col[i];x.fill();x.strokeStyle='#fff';x.lineWidth=2.5*R;x.stroke()});
   const l=$('lp').getContext('2d'),p=shot.p[sel];l.fillStyle='#dfe9e4';l.fillRect(0,0,300,300);if(p){const z=shot.w/28;l.imageSmoothingEnabled=false;l.drawImage(shot.c,p[0]-z/2,p[1]-z/2,z,z,0,0,300,300);l.strokeStyle=col[sel];l.lineWidth=3;l.beginPath();l.moveTo(150,40);l.lineTo(150,138);l.moveTo(150,162);l.lineTo(150,260);l.moveTo(40,150);l.lineTo(138,150);l.moveTo(162,150);l.lineTo(260,150);l.stroke()}
   document.querySelectorAll('#pk button').forEach((e,i)=>e.classList.toggle('on',i==sel));const v=val();$('res').innerHTML=v&&v.x>0?'<span class="n">'+JC.floor(v.x).toFixed(2)+'</span> م':'—'}
 {const c=$('im');let g=null;c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);g={x:e.offsetX,y:e.offsetY,m:0,o:shot.p[sel]&&[...shot.p[sel]]}});
  c.addEventListener('pointermove',e=>{if(!g||!g.o)return;const b=box(shot.w,shot.h,c.clientWidth,c.clientHeight),dx=e.offsetX-g.x,dy=e.offsetY-g.y;if(!g.m&&Math.hypot(dx,dy)<8)return;g.m=1;shot.p[sel]=[g.o[0]+dx/b.s*.3,g.o[1]+dy/b.s*.3];draw()});
- c.addEventListener('pointerup',e=>{if(g&&!g.m){const b=box(shot.w,shot.h,c.clientWidth,c.clientHeight),x=(e.offsetX-b.x)/b.s,y=(e.offsetY-b.y)/b.s;if(x>=0&&y>=0&&x<=shot.w&&y<=shot.h){shot.p[sel]=[x,y];if(!shot.auto&&sel<2){sel++;toast(sel==1?'المس قاعدة القمع الثاني':'المس أقرب أثر للوحة')}draw()}}g=null})}
+ c.addEventListener('pointerup',e=>{if(g&&!g.m){const b=box(shot.w,shot.h,c.clientWidth,c.clientHeight),x=(e.offsetX-b.x)/b.s,y=(e.offsetY-b.y)/b.s;if(x>=0&&y>=0&&x<=shot.w&&y<=shot.h){shot.p[sel]=[x,y];if(!shot.auto&&sel<2){sel++;const v=sel==2&&JC.solve({A:shot.p[0],B:shot.p[1],w:shot.w,h:shot.h,U:shot.U,D:S.D,k:S.k});toast(sel==1?'المس وسط قاعدة القمع الثاني':v&&v.h<1.45?'الهاتف منخفض ('+v.h.toFixed(1)+' م). الأفضل أن تعيد الصورة':'المس أقرب أثر للوحة')}draw()}}g=null})}
 $('pk').onclick=e=>{const b=e.target.closest('button');if(b){sel=+b.dataset.p;draw()}};
 $('sv').onclick=()=>{const v=val(),t=num($('tr').value);if(!v||!(v.x>0)){toast('المس الأثر أولاً');return}if(!(t>.3&&t<12)){toast('اكتب قياس المتر للمقارنة');$('tr').focus();return}
   const id=Date.now();S.rows.push({id,A:shot.p[0],B:shot.p[1],Q:shot.p[2],w:shot.w,h:shot.h,U:shot.U,D:S.D,true:t,got:v.x,ht:v.h,k0:S.k,shake:shot.shake,auto:shot.auto,lens:shot.lens,zoom:shot.zoom});
