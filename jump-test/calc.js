@@ -20,5 +20,6 @@ const JC={
   find(M,px,W,H,U,k){const c=[],m=M.T;for(let y=0;y<H;y++)for(let x=2;x<W-2;x++){const r=JC.ray([x,y],W,H,U,k);if(!r||r.g<M.g*.7||r.g>M.g*1.4)continue;const z=M.t/r.t,i=z<.94?0:z>1.07?2:1,q=JC.ncc(m[i],px,W,H,x,y);if(q>.4)c.push([q,x,y,i])}
     c.sort((a,b)=>b[0]-a[0]);const o=[];for(const e of c){if(o.every(f=>Math.abs(f[1]-e[1])>3||Math.abs(f[2]-e[2])>3)){o.push(e);if(o.length>=10)break}}return o},
   pair(A,B,o,h0){let best=null,bs=.95;const L=o.side=='R'?-1:1;for(const a of A)for(const b of B){if((b[1]-a[1])*L<o.w*.25)continue;const v=JC.solve({...o,A:[a[1],a[2]],B:[b[1],b[2]]});if(!v)continue;const z=Math.abs(Math.log(v.h/h0));if(z>.32)continue;const s=a[0]+b[0]-z;if(s>bs){bs=s;best=[a,b]}}return best},
-  near(T,px,W,H,x,y,R){let b=[-1,x,y];for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const q=JC.ncc(T,px,W,H,x+i,y+j);if(q>b[0])b=[q,x+i,y+j]}return b}};
+  near(T,px,W,H,x,y,R){let b=[-1,x,y];for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const q=JC.ncc(T,px,W,H,x+i,y+j);if(q>b[0])b=[q,x+i,y+j]}
+    if(b[0]>0){const s=(l,r)=>l>0&&r>0&&l+r<2*b[0]?.5*(l-r)/(l-2*b[0]+r):0,X=b[1],Y=b[2],n=(i,j)=>JC.ncc(T,px,W,H,X+i,Y+j);b=[b[0],X+s(n(-1,0),n(1,0)),Y+s(n(0,-1),n(0,1))]}return b}};
 if(typeof module!='undefined')module.exports=JC;

@@ -1,6 +1,6 @@
 const $=i=>document.getElementById(i),K='ss_jumptest_v1',num=s=>parseFloat(String(s).replace(',','.').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
 let S={D:5,off:1,side:'R',k:.74,rows:[]};try{S={...S,...JSON.parse(localStorage.getItem(K)||'{}')}}catch(e){}
-if(S.v!=2){S.v=2;S.D=5;S.off=1;delete S.mem}
+if(S.v!=3){if(S.v!=2){S.D=5;S.off=1}S.v=3;delete S.mem}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}},photos={},vd=$('vd'),ov=$('ov'),_=0;
 let mem=null,miss=0,stream=null,loop=0,ori=[],det=null,shot=null,sel=2,last='',lastAt=0,ac=null,wake=null;
 const show=i=>{document.querySelectorAll('.v').forEach(e=>e.classList.toggle('on',e.id==i));scrollTo(0,0)};
@@ -19,17 +19,25 @@ async function start(){
   setTimeout(()=>{if(!ori.length)toast('حساس الميل لا يعمل في هذا الهاتف، ولن يُحسب شيء بدونه')},2500);cancelAnimationFrame(loop);det=null;miss=0;tick()}
 function stop(){cancelAnimationFrame(loop);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;try{wake&&wake.release()}catch(e){}}
 // حفظ القمعين مرة واحدة ثم إيجادهما آلياً
-const ZS=[.88,1,1.14],LW=[320,640,1600];
+const ZS=[.88,1,1.14],LW=[320,640,1920];
 const cvs=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 function shrink(src,w,h,W){W=Math.min(W,w);const c=cvs(W,Math.round(h*W/w)),x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(src,0,0,c.width,c.height);return{c,w:c.width,h:c.height,px:x.getImageData(0,0,c.width,c.height).data}}
-function build(m){return Promise.all(m.im.map(u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u}))).then(I=>{m.L=LW.map(W=>I.map((im,i)=>ZS.map(z=>{const q=z*Math.min(W,m.w)/m.w,w=Math.max(3,Math.round(im.width*q)),h=Math.max(4,Math.round(im.height*q)),c=cvs(w,h),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,w,h);return JC.tpl(x.getImageData(0,0,w,h).data,w,h,Math.round(m.a[i][0]*q),Math.round(m.a[i][1]*q))})));mem=m})}
-function learn(o){const v=JC.solve({A:o.p[0],B:o.p[1],w:o.w,h:o.h,U:o.U,D:S.D,k:S.k});if(!v)return;const m={w:o.w,h0:v.h,D:S.D,side:S.side,im:[],a:[],r:[]};
-  for(const p of[o.p[0],o.p[1]]){const r=JC.ray(p,o.w,o.h,o.U,S.k),q=S.k*Math.max(o.w,o.h)/(r.t*v.h),x0=Math.max(0,Math.round(p[0]-.17*q)),x1=Math.min(o.w,Math.round(p[0]+.17*q)),y0=Math.max(0,Math.round(p[1]-.4*q)),y1=Math.min(o.h,Math.round(p[1]+.1*q)),c=cvs(x1-x0,y1-y0);c.getContext('2d').drawImage(o.c,-x0,-y0);m.im.push(c.toDataURL('image/png'));m.a.push([p[0]-x0,p[1]-y0]);m.r.push(r)}
+// قالب القمع بحجم وميل محدّدين
+function tplAt(m,i,q,rot){const[x0,y0,x1,y1]=m.b[i],ax=Math.round(-x0*q),ay=Math.round(-y0*q),w=Math.max(3,ax+Math.round(x1*q)),h=Math.max(4,ay+Math.round(y1*q)),c=cvs(w,h),x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.translate(ax+.5,ay+.5);x.rotate(rot);x.scale(q,q);x.drawImage(m.I[i],-m.a[i][0],-m.a[i][1]);return JC.tpl(x.getImageData(0,0,w,h).data,w,h,ax,ay)}
+// ميل القائم العمودي في الصورة عند نقطة
+const lean=(p,w,h,U)=>{const f=S.k*Math.max(w,h);return Math.atan2(f*U[0]-(p[0]-w/2)*U[2],-(f*U[1]-(p[1]-h/2)*U[2]))};
+function build(m){return Promise.all(m.im.map(u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u}))).then(I=>{m.I=I;m.L=LW.slice(0,2).map(W=>I.map((_,i)=>ZS.map(z=>tplAt(m,i,z*Math.min(W,m.w)/m.w,0))));mem=m})}
+function learn(o){const v=JC.solve({A:o.p[0],B:o.p[1],w:o.w,h:o.h,U:o.U,D:S.D,k:S.k});if(!v)return;const m={w:o.w,h0:v.h,D:S.D,side:S.side,im:[],a:[],r:[],b:[],n:[]};
+  for(const p of[o.p[0],o.p[1]]){const r=JC.ray(p,o.w,o.h,o.U,S.k),q=S.k*Math.max(o.w,o.h)/(r.t*v.h),x0=Math.max(0,Math.round(p[0]-.27*q)),x1=Math.min(o.w,Math.round(p[0]+.27*q)),y0=Math.max(0,Math.round(p[1]-.52*q)),y1=Math.min(o.h,Math.round(p[1]+.2*q)),c=cvs(x1-x0,y1-y0);c.getContext('2d').drawImage(o.c,-x0,-y0);m.im.push(c.toDataURL('image/png'));m.a.push([p[0]-x0,p[1]-y0]);m.r.push(r);m.n.push(lean(p,o.w,o.h,o.U));
+    m.b.push([Math.max(-.17*q,.88*(x0-p[0])),Math.max(-.4*q,.88*(y0-p[1])),Math.min(.17*q,.88*(x1-p[0])),Math.min(.1*q,.88*(y1-p[1]))])}
   S.mem=m;save();return build({...m})}
 function locate(src,w,h,U,fine){if(!mem||mem.D!=S.D||mem.side!=S.side)return null;const lo=shrink(src,w,h,LW[0]),M=i=>({T:mem.L[0][i],g:mem.r[i].g,t:mem.r[i].t}),A=JC.find(M(0),lo.px,lo.w,lo.h,U,S.k);if(!A.length)return null;const B=JC.find(M(1),lo.px,lo.w,lo.h,U,S.k);
-  let P=JC.pair(A,B,{w:lo.w,h:lo.h,U,D:S.D,k:S.k,side:S.side},mem.h0);if(!P)return null;let last=lo;
-  for(const l of fine?[1,2]:[1]){const g=shrink(src,w,h,LW[l]),f=g.w/last.w;P=P.map((e,i)=>[...JC.near(mem.L[l][i][e[3]],g.px,g.w,g.h,Math.round(e[1]*f),Math.round(e[2]*f),3),e[3]]);last=g}
-  if(P.some(e=>e[0]<.5))return null;const f=w/last.w;return P.map(e=>({x:e[1]*f,y:e[2]*f}))}
+  let P=JC.pair(A,B,{w:lo.w,h:lo.h,U,D:S.D,k:S.k,side:S.side},mem.h0);if(!P)return null;
+  let g=shrink(src,w,h,LW[1]),f=g.w/lo.w;P=P.map((e,i)=>JC.near(mem.L[1][i][e[3]],g.px,g.w,g.h,Math.round(e[1]*f),Math.round(e[2]*f),3));if(P.some(e=>e[0]<.45))return null;
+  let last=g;const lv=fine?[LW[1],LW[2],LW[2]]:[LW[1]];
+  for(const W of lv){if(g.w!=Math.min(W,w))g=shrink(src,w,h,W);f=g.w/last.w;const Q=P.map(e=>[e[1]*f,e[2]*f]),v=JC.solve({A:Q[0],B:Q[1],w:g.w,h:g.h,U,D:S.D,k:S.k});if(!v)return null;
+    P=Q.map((q,i)=>{const r=JC.ray(q,g.w,g.h,U,S.k),z=mem.r[i].t*mem.h0/(r.t*v.h)*g.w/mem.w;return JC.near(tplAt(mem,i,z,lean(q,g.w,g.h,U)-mem.n[i]),g.px,g.w,g.h,Math.round(q[0]),Math.round(q[1]),fine?5:3)});last=g}
+  if(P.some(e=>e[0]<.5))return null;f=w/last.w;return P.map(e=>({x:e[1]*f,y:e[2]*f,q:e[0]}))}
 function box(w,h,W,H){const s=Math.min(W/w,H/h);return{s,x:(W-w*s)/2,y:(H-h*s)/2}}
 let tk=0;function tick(){loop=requestAnimationFrame(tick);const n=performance.now();if(n-tk<(det?200:350)||!vd.videoWidth)return;tk=n;
   const w=vd.videoWidth,h=vd.videoHeight,T=tilt(300);let H=null;
@@ -49,7 +57,7 @@ let tk=0;function tick(){loop=requestAnimationFrame(tick);const n=performance.no
   const R=devicePixelRatio||1,W=ov.width=ov.clientWidth*R,Hh=ov.height=ov.clientHeight*R,b=box(w,h,W,Hh),c=ov.getContext('2d');if(det){c.strokeStyle='#2fae66';c.lineWidth=4*R;for(const d of det){c.beginPath();c.arc(b.x+d.x*b.s,b.y+d.y*b.s-14*R,24*R,0,7);c.stroke()}}}
 $('shot').onclick=()=>{const T=tilt(250);if(!T||!vd.videoWidth){toast('لا يوجد ميل من الهاتف بعد');return}const w=vd.videoWidth,h=vd.videoHeight,c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(vd,0,0);
   const f=locate(c,w,h,T.U,true),p=f?f.map(d=>[d.x,d.y]):[null,null];
-  const tr=stream.getVideoTracks()[0],cs=tr.getSettings?tr.getSettings():{};shot={c,w,h,U:T.U,shake:T.shake,p:[p[0],p[1],null],auto:!!f,lens:tr.label,zoom:cs.zoom};
+  const tr=stream.getVideoTracks()[0],cs=tr.getSettings?tr.getSettings():{};shot={c,w,h,U:T.U,shake:T.shake,p:[p[0],p[1],null],auto:!!f,q:f&&f.map(d=>d.q),lens:tr.label,zoom:cs.zoom};
   beep(1300,1);stop();sel=f?2:0;$('tr').value='';show('rev');draw();toast(f?'المس أقرب أثر للوحة':mem?'لم أجد القمعين: المس وسط قاعدة القمع الأول':'المس وسط قاعدة القمع الأول')};
 const val=()=>shot&&shot.p.every(Boolean)?JC.solve({A:shot.p[0],B:shot.p[1],Q:shot.p[2],w:shot.w,h:shot.h,U:shot.U,D:S.D,k:S.k}):null,tot=v=>v.x+S.off;
 function draw(){if(!shot)return;const R=devicePixelRatio||1,cv=$('im'),W=cv.width=cv.clientWidth*R,H=cv.height=cv.clientHeight*R,x=cv.getContext('2d'),b=box(shot.w,shot.h,W,H);x.drawImage(shot.c,b.x,b.y,shot.w*b.s,shot.h*b.s);
@@ -62,7 +70,7 @@ function draw(){if(!shot)return;const R=devicePixelRatio||1,cv=$('im'),W=cv.widt
  c.addEventListener('pointerup',e=>{if(g&&!g.m){const b=box(shot.w,shot.h,c.clientWidth,c.clientHeight),x=(e.offsetX-b.x)/b.s,y=(e.offsetY-b.y)/b.s;if(x>=0&&y>=0&&x<=shot.w&&y<=shot.h){shot.p[sel]=[x,y];if(sel<2)shot.fix=1;if(!shot.auto&&sel<2){sel++;const v=sel==2&&JC.solve({A:shot.p[0],B:shot.p[1],w:shot.w,h:shot.h,U:shot.U,D:S.D,k:S.k});toast(sel==1?'المس وسط قاعدة القمع الثاني':v&&v.h<1.45?'الهاتف منخفض ('+v.h.toFixed(1)+' م). الأفضل أن تعيد الصورة':'المس أقرب أثر للوحة')}draw()}}g=null})}
 $('pk').onclick=e=>{const b=e.target.closest('button');if(b){sel=+b.dataset.p;draw()}};
 $('sv').onclick=()=>{const v=val(),t=num($('tr').value);if(!v||!(tot(v)>0)){toast('المس الأثر أولاً');return}if(!(t>.3&&t<12)){toast('اكتب قياس المتر للمقارنة');$('tr').focus();return}
-  const id=Date.now();S.rows.push({id,A:shot.p[0],B:shot.p[1],Q:shot.p[2],w:shot.w,h:shot.h,U:shot.U,D:S.D,off:S.off,true:t,got:tot(v),ht:v.h,k0:S.k,shake:shot.shake,auto:shot.auto,lens:shot.lens,zoom:shot.zoom});
+  const id=Date.now();S.rows.push({id,A:shot.p[0],B:shot.p[1],Q:shot.p[2],w:shot.w,h:shot.h,U:shot.U,D:S.D,off:S.off,true:t,got:tot(v),ht:v.h,k0:S.k,shake:shot.shake,auto:shot.auto,q:shot.q,fix:shot.fix,lens:shot.lens,zoom:shot.zoom});
   if(shot.fix)learn(shot);
   shot.c.toBlob(b=>photos[id]=b,'image/jpeg',.88);save();shot=null;home();toast('حُفظت المحاولة '+S.rows.length)};
 const mean=a=>a.reduce((s,v)=>s+v,0)/a.length,cm=v=>Math.round(v*100);
