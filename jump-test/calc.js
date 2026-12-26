@@ -10,7 +10,7 @@ const JC={
     return{h:o.D/n,x:q?e.reduce((s,v,i)=>s+v*(q[i]-a[i]),0)/n*o.D/n:null}},
   floor(x){return Math.floor(x*100+1e-6)/100},
   // أفضل قيمة للعدسة من قياسات معروفة
-  fit(R,k0){let best=k0,bs=1e9;for(let k=.5;k<=1.1;k+=.002){let s=((k-k0)/.12)**2*.0002;for(const r of R){const v=JC.solve({...r,k});s+=v&&v.x!=null?(v.x-r.true)**2:9}if(s<bs){bs=s;best=k}}return best},
+  fit(R,k0){let best=k0,bs=1e9;for(let k=.5;k<=1.1;k+=.002){let s=((k-k0)/.12)**2*.0002;for(const r of R){const v=JC.solve({...r,k});s+=v&&v.x!=null?(v.x+(r.off||0)-r.true)**2:9}if(s<bs){bs=s;best=k}}return best},
   ray(p,w,h,U,k){const f=k*Math.max(w,h),d=[(p[0]-w/2)/f,(p[1]-h/2)/f,1],t=-(d[0]*U[0]+d[1]*U[1]+d[2]*U[2]);return t>.02?{t:1/t,g:Math.sqrt(Math.max(0,(d[0]**2+d[1]**2+1)/t/t-1))}:null},
   // قالب: صورة القمع بلا متوسطها، مع مكان القاعدة داخلها
   tpl(px,w,h,ax,ay){const n=w*h,v=new Float32Array(n*3),m=[0,0,0];for(let i=0;i<n;i++)for(let c=0;c<3;c++)m[c]+=px[i*4+c]/n;let s=0;for(let i=0;i<n;i++)for(let c=0;c<3;c++){const q=px[i*4+c]-m[c];v[i*3+c]=q;s+=q*q}return{v,w,h,ax,ay,n,s:Math.sqrt(s)}},
