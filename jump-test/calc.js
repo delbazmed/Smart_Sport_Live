@@ -11,25 +11,14 @@ const JC={
   floor(x){return Math.floor(x*100+1e-6)/100},
   // أفضل قيمة للعدسة من قياسات معروفة
   fit(R,k0){let best=k0,bs=1e9;for(let k=.5;k<=1.1;k+=.002){let s=((k-k0)/.12)**2*.0002;for(const r of R){const v=JC.solve({...r,k});s+=v&&v.x!=null?(v.x-r.true)**2:9}if(s<bs){bs=s;best=k}}return best},
-  // البحث عن القمعين: أي لون (col = لون لمسه المستخدم، أو null)
-  cones(px,w,h,col,U,k,D){
-    const N=w*h,hu=new Int16Array(N).fill(-1);
-    for(let i=0,j=0;i<N;i++,j+=4){const r=px[j],g=px[j+1],b=px[j+2];
-      if(col){const l=(r+g+b)/3+1,L=(col[0]+col[1]+col[2])/3+1,q=Math.hypot(r/l-col[0]/L,g/l-col[1]/L,b/l-col[2]/L);if(q<.3&&l/L>.55&&l/L<1.6)hu[i]=0;continue}
-      const M=Math.max(r,g,b),d=M-Math.min(r,g,b);if(M<70||d<M*.5)continue;let q=M==r?60*(((g-b)/d)%6):M==g?60*((b-r)/d+2):60*((r-g)/d+4);hu[i]=q<0?q+360:q}
-    const out=[],m=new Uint8Array(N),st=new Int32Array(N),L=new Int32Array(N);
-    for(let H=0;H<(col?1:360);H+=20){let any=0;for(let i=0;i<N;i++){const v=hu[i];if(v<0){m[i]=0;continue}const z=Math.abs(v-H);if(col||Math.min(z,360-z)<14){m[i]=1;any=1}else m[i]=0}if(!any)continue;
-      for(let i=0;i<N;i++){if(m[i]!=1)continue;let n=0,t=0,x0=w,x1=0,y0=h,y1=0;st[t++]=i;m[i]=2;while(t){const c=st[--t],x=c%w,y=(c/w)|0;L[n++]=c;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
-        if(x&&m[c-1]==1){m[c-1]=2;st[t++]=c-1}if(x<w-1&&m[c+1]==1){m[c+1]=2;st[t++]=c+1}if(y&&m[c-w]==1){m[c-w]=2;st[t++]=c-w}if(y<h-1&&m[c+w]==1){m[c+w]=2;st[t++]=c+w}}
-        const bw=x1-x0+1,bh=y1-y0+1;if(n<30||bh<9||bw>w*.2||bh>h*.45||bh<bw*.6||n<bw*bh*.28||x0<=1||x1>=w-2)continue;
-        // شكل القمع: أضيق من الأعلى
-        let ta=w,tb=0,ba=w,bb=0;for(let q=0;q<n;q++){const x=L[q]%w,y=(L[q]/w)|0;if(y<y0+bh*.25){if(x<ta)ta=x;if(x>tb)tb=x}if(y>y1-bh*.35){if(x<ba)ba=x;if(x>bb)bb=x}}
-        const wb=bb-ba+1;if(!col&&(tb-ta+1)>wb*.75)continue;
-        // مركز القاعدة على الأرض، لا حافتها الأمامية
-        let y=y1+1;const x=(ba+bb+1)/2;if(U){const f=k*Math.max(w,h),d=[(x-w/2)/f,(y-h/2)/f,1],sn=-(d[0]*U[0]+d[1]*U[1]+d[2]*U[2])/Math.hypot(...d);y-=wb/2*Math.max(0,Math.min(1,sn))}
-        out.push({x,y,n,bh,H,x0,x1,y0,y1})}}
-    let best=null,bs=0;for(let i=0;i<out.length;i++)for(let j=i+1;j<out.length;j++){const a=out[i],b=out[j],r=Math.min(a.bh,b.bh)/Math.max(a.bh,b.bh),z=Math.abs(a.H-b.H);if(r<.5||Math.abs(a.x-b.x)<w*.2||Math.min(z,360-z)>20)continue;
-      if(U){const v=JC.solve({A:[a.x,a.y],B:[b.x,b.y],w,h,U,D,k});if(!v||v.h>3.5||v.h<.4)continue}
-      const s=Math.sqrt(a.n+b.n)*r*(Math.abs(a.x-b.x)/w);if(s>bs){bs=s;best=[a,b]}}
-    return{pair:best&&best.sort((a,b)=>a.x-b.x),all:out}}};
+  ray(p,w,h,U,k){const f=k*Math.max(w,h),d=[(p[0]-w/2)/f,(p[1]-h/2)/f,1],t=-(d[0]*U[0]+d[1]*U[1]+d[2]*U[2]);return t>.02?{t:1/t,g:Math.sqrt(Math.max(0,(d[0]**2+d[1]**2+1)/t/t-1))}:null},
+  // قالب: صورة القمع بلا متوسطها، مع مكان القاعدة داخلها
+  tpl(px,w,h,ax,ay){const n=w*h,v=new Float32Array(n*3),m=[0,0,0];for(let i=0;i<n;i++)for(let c=0;c<3;c++)m[c]+=px[i*4+c]/n;let s=0;for(let i=0;i<n;i++)for(let c=0;c<3;c++){const q=px[i*4+c]-m[c];v[i*3+c]=q;s+=q*q}return{v,w,h,ax,ay,n,s:Math.sqrt(s)}},
+  ncc(T,px,W,H,x,y){x-=T.ax;y-=T.ay;if(x<0||y<0||x+T.w>W||y+T.h>H)return-1;let a=0,b=0,c=0,q=0,d=0,k=0;const v=T.v;for(let j=0;j<T.h;j++){let i=((y+j)*W+x)*4;for(let z=0;z<T.w;z++,i+=4,k+=3){const r=px[i],g=px[i+1],l=px[i+2];a+=r;b+=g;c+=l;q+=r*r+g*g+l*l;d+=r*v[k]+g*v[k+1]+l*v[k+2]}}
+    const s=q-(a*a+b*b+c*c)/T.n;return s<T.n*25?-1:d/(Math.sqrt(s)*T.s)},
+  // البحث عن قمع محفوظ في شريط الأرض المتوقع
+  find(M,px,W,H,U,k){const c=[],m=M.T;for(let y=0;y<H;y++)for(let x=2;x<W-2;x++){const r=JC.ray([x,y],W,H,U,k);if(!r||r.g<M.g*.7||r.g>M.g*1.4)continue;const z=M.t/r.t,i=z<.94?0:z>1.07?2:1,q=JC.ncc(m[i],px,W,H,x,y);if(q>.4)c.push([q,x,y,i])}
+    c.sort((a,b)=>b[0]-a[0]);const o=[];for(const e of c){if(o.every(f=>Math.abs(f[1]-e[1])>3||Math.abs(f[2]-e[2])>3)){o.push(e);if(o.length>=10)break}}return o},
+  pair(A,B,o,h0){let best=null,bs=.95;const L=o.side=='R'?-1:1;for(const a of A)for(const b of B){if((b[1]-a[1])*L<o.w*.25)continue;const v=JC.solve({...o,A:[a[1],a[2]],B:[b[1],b[2]]});if(!v)continue;const z=Math.abs(Math.log(v.h/h0));if(z>.32)continue;const s=a[0]+b[0]-z;if(s>bs){bs=s;best=[a,b]}}return best},
+  near(T,px,W,H,x,y,R){let b=[-1,x,y];for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const q=JC.ncc(T,px,W,H,x+i,y+j);if(q>b[0])b=[q,x+i,y+j]}return b}};
 if(typeof module!='undefined')module.exports=JC;

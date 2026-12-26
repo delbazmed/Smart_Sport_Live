@@ -35,11 +35,10 @@ table{width:100%;border-collapse:collapse;text-align:center}th{font-size:13px;co
 .n{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;display:inline-block}.ft{text-align:center;color:var(--s);font-size:13px}
 </style></head><body>
 <main id="home" class="v on"><h1>تجربة قياس الوثب بالصورة</h1><p class="sub">صفحة تجريبية منفصلة عن التطبيق</p>
-<section class="c bl"><h2>قبل البدء</h2><ol><li>ضع قمعاً عند حافة لوحة الارتقاء، والثاني على بعد 6 م موازياً للممر. أي لون يصلح، والكبير أحسن.</li><li>ضع علامة في الرمل وقِس بُعدها عن اللوحة بالمتر.</li><li>أمسك الهاتف أفقياً في مستوى العينين، وارجع حتى ترى القمعين.</li></ol></section>
-<section class="c ye"><h2>في البيت</h2>ضع قمعين أو قارورتين على بعد 3 م، واكتب 3 في خانة المسافة. قِس من وسط الأول إلى وسط الثاني.</section>
+<section class="c bl"><h2>قبل البدء</h2><ol><li>ضع قمعاً عند حافة لوحة الارتقاء، والثاني على بعد 6 م موازياً للممر. أي لون يصلح، والكبير أحسن.</li><li>ضع علامة في الرمل وقِس بُعدها عن اللوحة بالمتر.</li><li>أمسك الهاتف أفقياً في مستوى العينين، وارجع حتى ترى القمعين.</li><li>المس القمعين في أول صورة فقط، ثم تجدهما الصفحة وحدها ما داما في مكانهما.</li></ol></section>
 <section class="c"><label class="f">المسافة بين القمعين (م)<input id="D" inputmode="decimal" value="6.00"></label>
 <div style="margin-bottom:6px">أين تظهر اللوحة وأنت واقف؟</div><div class="sg" id="sd"><button data-s="R">على اليمين</button><button data-s="L">على اليسار</button></div></section>
-<button class="go" id="st">افتح الكاميرا</button><p class="ft" id="er" style="color:var(--r);font-size:16px"></p>
+<button class="go" id="st">افتح الكاميرا</button><button id="fg" hidden style="width:100%;margin-top:10px">ثبّت القمعين من جديد</button><p class="ft" id="er" style="color:var(--r);font-size:16px"></p>
 <section class="c" id="rs" hidden></section><p class="ft">Delbaz_EPS</p></main>
 <div id="cam" class="v"><video id="vd" playsinline muted autoplay></video><canvas id="ov"></canvas><div id="msg"><b></b><small></small></div><button class="x" id="cx" aria-label="رجوع">✕</button><div class="chip" id="cn"></div><div class="chip" id="hg"></div><button id="shot" aria-label="التقاط"></button></div>
 <div id="rev" class="v"><canvas id="im"></canvas><canvas id="lp" width="300" height="300"></canvas><div id="pk"><button data-p="0">قمع اللوحة</button><button data-p="1">القمع الثاني</button><button data-p="2">الأثر</button></div><button class="x" id="rx" aria-label="إعادة التصوير">✕</button>
