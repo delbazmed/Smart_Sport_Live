@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex"><title>تجربة قياس الوثب بالصورة</title>
+<link rel="icon" href="../icon-192.png"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--g:#2fae66;--gd:#1f7a48;--t:#23423a;--s:#5b7c72;--b:#f5faf7;--r:#c23b3b;--y:#a06a00}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--b);color:var(--t);font:600 16px/1.6 Cairo,sans-serif}
+.v{display:none}.v.on{display:block}main.v{max-width:640px;margin:auto;padding:20px 16px 40px}
+h1{font-size:25px;font-weight:900;margin:0}h2{font-size:19px;font-weight:900;margin:0 0 6px}.sub{color:var(--s);margin:0 0 16px}
+.c{background:#fff;border:1.5px solid #dcebe3;border-radius:18px;padding:14px 16px;margin-bottom:14px}
+.c.bl{background:#eaf4fb;border-color:#cfe6f5}.c.ye{background:#fff8e3;border-color:#f3e2ac}ol{margin:0;padding-inline-start:22px}
+button,input{font:700 17px Cairo,sans-serif;border-radius:14px}button{border:0;min-height:50px;padding:8px 18px;background:#e6f0eb;color:var(--t);cursor:pointer}
+.go{background:var(--g);color:#fff;width:100%;font-size:19px;font-weight:900}.sg{display:flex;gap:8px}.sg button{flex:1}.sg .on{background:#d5f0df;outline:2.5px solid var(--g)}
+input{width:120px;min-height:48px;border:2px solid #cfe0d7;text-align:center;direction:ltr;background:#fff;color:var(--t)}
+label.f{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+#cam,#rev{position:fixed;inset:0;background:#dfe9e4;overflow:hidden;touch-action:none}
+#cam video,#ov{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#msg{position:absolute;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);border-radius:18px;padding:6px 22px;text-align:center;white-space:nowrap;background:#fdeaea;color:var(--r);transition:background .2s}
+#msg b{display:block;font-size:23px;font-weight:900;line-height:1.4}#msg small{font-size:14px}
+#msg.b{background:#e3f1fb;color:#23648f}#msg.y{background:#fff3cf;color:var(--y)}#msg.g{background:#dff5e7;color:var(--gd)}
+.chip{position:absolute;background:#fff;border-radius:14px;padding:5px 14px;font-weight:900;font-size:16px;bottom:calc(16px + env(safe-area-inset-bottom))}
+#cn{right:calc(14px + env(safe-area-inset-right))}#hg{left:calc(14px + env(safe-area-inset-left))}
+#shot{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:78px;height:78px;border-radius:50%;border:7px solid #fff;background:#b9c6c0;padding:0}#shot.g{background:var(--g)}#shot.b{background:#5aa9dc}
+.x{position:absolute;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));min-height:44px;width:44px;padding:0;background:#fff;font-size:20px}
+#im{position:absolute;inset:0;width:100%;height:100%}#lp{position:absolute;top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));width:150px;height:150px;border-radius:50%;border:4px solid #fff;box-shadow:0 3px 14px #0003;background:#ddd}
+#pk{position:absolute;top:calc(12px + env(safe-area-inset-top));left:calc(172px + env(safe-area-inset-left));right:calc(68px + env(safe-area-inset-right));display:flex;gap:6px}
+#pk button{flex:1;min-height:44px;padding:2px 4px;font-size:14px;background:#fffd}#pk .on{background:var(--g);color:#fff}
+#bar{position:absolute;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#fff;border-radius:20px;padding:8px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 3px 14px #0002;max-width:96vw}
+#res{font-size:27px;font-weight:900;color:var(--y);white-space:nowrap;min-width:92px;text-align:center}#bar input{width:86px}#bar .go{width:auto;white-space:nowrap}#bar span.l{font-size:13px;color:var(--s);line-height:1.2}
+table{width:100%;border-collapse:collapse;text-align:center}th{font-size:13px;color:var(--s)}td{border-top:1.5px solid #e6efea;padding:8px 2px;font-weight:700}td button{min-height:36px;padding:0 12px;background:#fdeaea;color:var(--r)}
+.k{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}.k div{background:#eef7f2;border-radius:14px;padding:8px}.k b{display:block;font-size:25px;font-weight:900;color:var(--gd)}.k small{font-size:13px}
+#toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:#23423a;color:#fff;border-radius:14px;padding:8px 18px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;text-align:center}#toast.on{opacity:1}
+.n{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;display:inline-block}.ft{text-align:center;color:var(--s);font-size:13px}
+</style></head><body>
+<main id="home" class="v on"><h1>تجربة قياس الوثب بالصورة</h1><p class="sub">صفحة تجريبية منفصلة عن التطبيق</p>
+<section class="c bl"><h2>قبل البدء</h2><ol><li>ضع قمعاً عند حافة لوحة الارتقاء، والثاني على بعد 6 م موازياً للممر. أي لون يصلح، والكبير أحسن.</li><li>ضع علامة في الرمل وقِس بُعدها عن اللوحة بالمتر.</li><li>أمسك الهاتف أفقياً في مستوى العينين، وارجع حتى ترى القمعين.</li><li>المس القمعين في أول صورة فقط، ثم تجدهما الصفحة وحدها ما داما في مكانهما.</li></ol></section>
+<section class="c"><label class="f">المسافة بين القمعين (م)<input id="D" inputmode="decimal" value="6.00"></label>
+<div style="margin-bottom:6px">أين تظهر اللوحة وأنت واقف؟</div><div class="sg" id="sd"><button data-s="R">على اليمين</button><button data-s="L">على اليسار</button></div></section>
+<button class="go" id="st">افتح الكاميرا</button><button id="fg" hidden style="width:100%;margin-top:10px">ثبّت القمعين من جديد</button><p class="ft" id="er" style="color:var(--r);font-size:16px"></p>
+<section class="c" id="rs" hidden></section><p class="ft">Delbaz_EPS</p></main>
+<div id="cam" class="v"><video id="vd" playsinline muted autoplay></video><canvas id="ov"></canvas><div id="msg"><b></b><small></small></div><button class="x" id="cx" aria-label="رجوع">✕</button><div class="chip" id="cn"></div><div class="chip" id="hg"></div><button id="shot" aria-label="التقاط"></button></div>
+<div id="rev" class="v"><canvas id="im"></canvas><canvas id="lp" width="300" height="300"></canvas><div id="pk"><button data-p="0">قمع اللوحة</button><button data-p="1">القمع الثاني</button><button data-p="2">الأثر</button></div><button class="x" id="rx" aria-label="إعادة التصوير">✕</button>
+<div id="bar"><span id="res">—</span><span class="l">بالمتر</span><input id="tr" inputmode="decimal" placeholder="4.37"><button class="go" id="sv">حفظ</button></div></div>
+<div id="toast"></div>
+<script src="calc.js"></script><script src="page.js"></script></body></html>
