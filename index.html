@@ -1333,7 +1333,7 @@ body:has(#bnw[style*="none"]) #ev-kbbar{left:50%}
       <div class="setc">
         <div class="fld"><label>الولاية (لمديرية التربية)</label><input type="text" id="st-wi" placeholder="مثال: البيض"></div>
         <div class="fld"><label>اسم الثانوية</label><input type="text" id="st-sc" placeholder="مثال: ثانوية الخوارزمي"></div>
-        <div class="fld"><label>الموسم الدراسي</label><input type="text" id="st-yr" placeholder="2025-2026"></div>
+        <div class="fld"><label>الموسم الدراسي</label><input type="text" id="st-yr" placeholder="2026-2027"></div>
         <div class="fld"><label>اسم الأستاذ</label><input type="text" id="st-tc" placeholder="مثال: محمد بلداز"></div>
         <div class="fld"><label>اسم المدير</label><input type="text" id="st-dr" placeholder="مثال: محمد بن عمر"></div>
         <div class="fld"><label>اسم الناظر</label><input type="text" id="st-pr" placeholder="مثال: أحمد بن علي"></div>
@@ -2259,7 +2259,9 @@ const MAIN=['home','acts','scales','inv','settings'];
 
 let S={scr:'home',cid:null,sid:null,term:'t1',etype:null,sact:null,slv:'AS1',sgn:'male'};
 
-function LD(){try{const r=localStorage.getItem('ss_v3');if(r){try{return JSON.parse(r);}catch(e){try{localStorage.setItem('ss_v3_corrupt',JSON.stringify({ts:Date.now(),reason:'ملف بيانات تالف',data:r}));}catch(e2){}}}}catch(e){}return{settings:{teacher:'',school:'',year:'2025-2026',principal:'',acts:{t1:{f:null,j:null},t2:{f:null,j:null},t3:{f:null,j:null}}},scales:JSON.parse(JSON.stringify(DS)),classes:[],students:[]};}
+// الموسم الحالي تلقائياً: يبدأ من شهر أوت (نفس قاعدة sdateTermStart)
+function curSeason(d){d=d||new Date();var y=d.getFullYear()-(d.getMonth()<7?1:0);return y+'-'+(y+1);}
+function LD(){try{const r=localStorage.getItem('ss_v3');if(r){try{return JSON.parse(r);}catch(e){try{localStorage.setItem('ss_v3_corrupt',JSON.stringify({ts:Date.now(),reason:'ملف بيانات تالف',data:r}));}catch(e2){}}}}catch(e){}return{settings:{teacher:'',school:'',year:curSeason(),principal:'',acts:{t1:{f:null,j:null},t2:{f:null,j:null},t3:{f:null,j:null}}},scales:JSON.parse(JSON.stringify(DS)),classes:[],students:[]};}
 // 🛡️ حماية البيانات من «الفراغ الخاطئ»: لا رفع لبيانات فارغة، ولا استبدال ببيانات فارغة، ونسخ حماية لا تُمسح بنسخة فارغة
 function isEmptyData(d){return !d||(((d.classes||[]).length===0)&&((d.students||[]).length===0));}
 function slotInfo(key){try{var r=localStorage.getItem(key);if(!r)return null;var b=JSON.parse(r);var d=JSON.parse(b.data);return {key:key,ts:b.ts,reason:b.reason||'',c:(d.classes||[]).length,s:(d.students||[]).length,data:b.data};}catch(e){return null;}}
@@ -2955,6 +2957,7 @@ function calcMC(t){return mcAsT(t,function(){if(mcModeOf(t)==='custom'&&!mcNeedE
 function lookup(perf,g,lv,akey){const sc=D.scales[akey]?.[g]?.[lv];const ac=AF[akey];if(!sc||isNaN(perf)||perf<=0)return null;const{top,bot}=sc;let r;if(ac.t==='time'){if(perf<=top)return 20;if(perf>=bot)return 0;r=1-(perf-top)/(bot-top);}else{if(perf>=top)return 20;if(perf<=bot)return 0;r=(perf-bot)/(top-bot);}return Math.round(r*20*4)/4;}
 function isXTr(v){return /^[xX×✗]$/.test(String(v==null?'':v).trim());}
 function bestTrial(tr,akey){const v=tr.filter(x=>x!==null&&x!==''&&!isNaN(x)).map(Number).filter(x=>AF[akey].t==='time'?x>0:true);if(!v.length)return null;return AF[akey].t==='time'?Math.min(...v):Math.max(...v);}
+// كل المحاولات خاطئة (x x x) = لا نقطة فردية، وتُحسب نقطة النشاط الجماعي وحدها
 function calcFardi(t,et,g,lv){const ev=t[et];const akey=t.actF;if(!akey)return null;const best=bestTrial(ev.tr,akey);return best!==null?lookup(best,g,lv,akey):null;}
 function calcJama3i(t,et){const g=CG.find(x=>x.l===t[et].jg);return g?g.s:null;}
 function calcEval(t,et,g,lv){
@@ -6358,7 +6361,7 @@ function ftSave(o){try{localStorage.setItem('ss_font',JSON.stringify(o));}catch(
 function ftSet(k){var o=ftGet();o.f=k;ftSave(o);toast('🔤 الخط',FTS[k].n,'su',1600);}
 function ftScope(s){var o=ftGet();o.s=s;ftSave(o);}
 function rSettings(){try{rFont();}catch(e){}try{rTst();}catch(e){}try{rGb();}catch(e){}document.getElementById('st-tc').value=D.settings.teacher||'';document.getElementById('st-sc').value=D.settings.school||'';document.getElementById('st-yr').value=D.settings.year||'';document.getElementById('st-pr').value=D.settings.principal||'';document.getElementById('st-dr').value=D.settings.director||'';document.getElementById('st-co').value=D.settings.counselor||'';document.getElementById('st-wi').value=wilayaName();document.getElementById('st-bu').value=bursarName();var sit=document.getElementById('sync-ind-tgl');if(sit)sit.className='tgl'+(localStorage.getItem('ss_syncIndicatorOff')==='1'?'':' on');var wt=document.getElementById('wake-tgl');if(wt)wt.className='tgl'+(wakeOn()?' on':'');rTrash();rSlots();try{bkDraw();}catch(e){}try{ttsDraw();}catch(e){}try{hlDraw();}catch(e){}}
-function saveSettings(){D.settings.teacher=ssName(document.getElementById('st-tc').value.trim());D.settings.school=ssName(document.getElementById('st-sc').value.trim());D.settings.year=ssName(document.getElementById('st-yr').value.trim())||'2025-2026';D.settings.principal=ssName(document.getElementById('st-pr').value.trim());D.settings.director=ssName(document.getElementById('st-dr').value.trim());D.settings.counselor=ssName(document.getElementById('st-co').value.trim());D.settings.wilaya=ssName(document.getElementById('st-wi').value.trim());D.settings.bursar=ssName(document.getElementById('st-bu').value.trim());try{var _h=invD().hdr;_h.dir=D.settings.wilaya;_h.econ=D.settings.bursar;}catch(e){}SD();toast('تم الحفظ','تم حفظ المعلومات الشخصية');}
+function saveSettings(){D.settings.teacher=ssName(document.getElementById('st-tc').value.trim());D.settings.school=ssName(document.getElementById('st-sc').value.trim());D.settings.year=ssName(document.getElementById('st-yr').value.trim())||curSeason();D.settings.principal=ssName(document.getElementById('st-pr').value.trim());D.settings.director=ssName(document.getElementById('st-dr').value.trim());D.settings.counselor=ssName(document.getElementById('st-co').value.trim());D.settings.wilaya=ssName(document.getElementById('st-wi').value.trim());D.settings.bursar=ssName(document.getElementById('st-bu').value.trim());try{var _h=invD().hdr;_h.dir=D.settings.wilaya;_h.econ=D.settings.bursar;}catch(e){}SD();toast('تم الحفظ','تم حفظ المعلومات الشخصية');}
 
 // ═══════════════════════════════════════════════════════
 // 📲 QR CODE SHARING — generated offline, no external service
@@ -7289,7 +7292,7 @@ var FAQ=[
  {id:'f98',s:9,q:'تلميذ غاب يوم الفرض أو الاختبار، ماذا أفعل؟',kw:'غائب غياب يوم الاختبار الفرض صفر 00 مبرر منقطع استدراك',
   a:'<ol><li>افتح <b>📝 الفرض</b> أو <b>الاختبار</b> للتلميذ ← <b>🚫 غائب يوم الاختبار</b>.</li><li><b>بدون مبرر</b> أو <b>منقطع</b>: النقطة <b>00</b> في الكشف والمعدل.</li><li><b>بمبرر</b>: الخانات فارغة حتى الاستدراك.</li><li>إن أجرى التقييم لاحقاً: أدخل نتيجته عادياً فتُلغى الحالة وحدها. وزر <b>إلغاء</b> يزيلها إن أخطأت.</li><li>الغائب لا يظهر في الكرونو ولوحة القياس والتنقيط الجماعي.</li></ol>'},
  {id:'f97',s:9,q:'كيف أقيس الوثب والرمي وأسجّل المحاولة الخاطئة؟',kw:'لوحة القياس وثب طويل جلة رمي مسافة محاولة خاطئة x الغاء المحاولة تلقائي يدوي',
-  a:'<ol><li>افتح <b>📝 فرض</b> أو <b>اختبار</b> لتلميذ نشاطه وثب أو رمي.</li><li>اضغط <b>📏 لوحة القياس + التقييم</b>.</li><li>اكتب المسافة بأزرار الأرقام ← <b>↵ المحاولة التالية</b>.</li><li><b>✗ محاولة خاطئة</b>: تُسجَّل <b>x</b> (تُحسب محاولة ولا تدخل في الأفضل).</li><li><b>🚫 إلغاء المحاولة</b>: تبقى الخانة فارغة (إصابة أو لم يقم بها).</li><li>قيّم الأداء والمشاركة تحت المحاولات ← <b>💾 حفظ ← التالي</b>: <b>تلقائي</b> ينتقل للتلميذ الموالي، <b>يدوي</b> تختاره بنفسك.</li><li>المعفى والمريض والغائب لا يظهرون في القائمة، وحرف x يظهر في الكشوف.</li></ol>'},
+  a:'<ol><li>افتح <b>📝 فرض</b> أو <b>اختبار</b> لتلميذ نشاطه وثب أو رمي.</li><li>اضغط <b>📏 لوحة القياس + التقييم</b>.</li><li>اكتب المسافة بأزرار الأرقام ← <b>↵ المحاولة التالية</b>.</li><li><b>✗ محاولة خاطئة</b>: تُسجَّل <b>x</b> (تُحسب محاولة ولا تدخل في الأفضل). إذا كانت المحاولات الثلاث كلها x فلا تُحتسب نقطة النشاط الفردي، وتُحسب نقطة النشاط الجماعي وحدها. وإن أعدت له وسجّل مسافة صحيحة اكتبها مكان إحدى x فتُحسب نقطتها.</li><li><b>🚫 إلغاء المحاولة</b>: تبقى الخانة فارغة (إصابة أو لم يقم بها).</li><li>قيّم الأداء والمشاركة تحت المحاولات ← <b>💾 حفظ ← التالي</b>: <b>تلقائي</b> ينتقل للتلميذ الموالي، <b>يدوي</b> تختاره بنفسك.</li><li>المعفى والمريض والغائب لا يظهرون في القائمة، وحرف x يظهر في الكشوف.</li></ol>'},
  {id:'f65',s:9,q:'كيف أوزّع التلاميذ على المستويات للنشاط الجماعي؟',kw:'مستويات المستوى الاول الثاني الثالث niveaux جماعي',
   a:'<ol><li><b>🎯 الأنشطة</b> ← <b>🤝 فتح الفرق والمستويات</b>.</li><li>اختر القسم والجنس ثم تبويب المستويات.</li><li>انقل كل تلميذ إلى مستواه (الأول 10–13 · الثاني 14–16 · الثالث 17–19).</li></ol>',
   img:[]},
