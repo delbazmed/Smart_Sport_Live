@@ -2957,9 +2957,8 @@ function calcMC(t){return mcAsT(t,function(){if(mcModeOf(t)==='custom'&&!mcNeedE
 function lookup(perf,g,lv,akey){const sc=D.scales[akey]?.[g]?.[lv];const ac=AF[akey];if(!sc||isNaN(perf)||perf<=0)return null;const{top,bot}=sc;let r;if(ac.t==='time'){if(perf<=top)return 20;if(perf>=bot)return 0;r=1-(perf-top)/(bot-top);}else{if(perf>=top)return 20;if(perf<=bot)return 0;r=(perf-bot)/(top-bot);}return Math.round(r*20*4)/4;}
 function isXTr(v){return /^[xX×✗]$/.test(String(v==null?'':v).trim());}
 function bestTrial(tr,akey){const v=tr.filter(x=>x!==null&&x!==''&&!isNaN(x)).map(Number).filter(x=>AF[akey].t==='time'?x>0:true);if(!v.length)return null;return AF[akey].t==='time'?Math.min(...v):Math.max(...v);}
-// كل المحاولات خاطئة (x x x) = 00 قانونياً؛ أي قياس صحيح لاحق يلغي الصفر. محاولة فارغة = لم تكتمل المحاولات
-function allFoul(tr,akey){const n=AF[akey].tr;if(AF[akey].t!=='dist'||!tr||tr.length<n)return false;return tr.slice(0,n).every(isXTr);}
-function calcFardi(t,et,g,lv){const ev=t[et];const akey=t.actF;if(!akey)return null;const best=bestTrial(ev.tr,akey);return best!==null?lookup(best,g,lv,akey):(allFoul(ev.tr,akey)?0:null);}
+// كل المحاولات خاطئة (x x x) = لا نقطة فردية، وتُحسب نقطة النشاط الجماعي وحدها
+function calcFardi(t,et,g,lv){const ev=t[et];const akey=t.actF;if(!akey)return null;const best=bestTrial(ev.tr,akey);return best!==null?lookup(best,g,lv,akey):null;}
 function calcJama3i(t,et){const g=CG.find(x=>x.l===t[et].jg);return g?g.s:null;}
 function calcEval(t,et,g,lv){
   const f=calcFardi(t,et,g,lv),j=calcJama3i(t,et);
@@ -5110,7 +5109,7 @@ function rTrials(){
   while(ev.tr.length<ac.tr)ev.tr.push('');ev.tr.length=ac.tr;
   const vals=ev.tr.map(v=>parseFloat(v)).filter(v=>!isNaN(v)&&v>0);
   const best=vals.length?(ac.t==='time'?Math.min(...vals):Math.max(...vals)):null;
-  const bestSc=best!==null?lookup(best,s.gender,c.level,akey):(allFoul(ev.tr,akey)?0:null);
+  const bestSc=best!==null?lookup(best,s.gender,c.level,akey):null;
   // Scale reminder
   const sc=D.scales[akey]?.[s.gender]?.[c.level];
   const gIcon=s.gender==='male'?'👦':'👧';const gLbl=s.gender==='male'?'ذكر':'أنثى';
@@ -5166,7 +5165,7 @@ function updTr(i,val){if(isLocked()){rEval();return;}
   // Recalculate best
   const vals=ev.tr.map(v=>parseFloat(v)).filter(v=>!isNaN(v)&&v>0);
   const best=vals.length?(ac.t==='time'?Math.min(...vals):Math.max(...vals)):null;
-  const bestSc=best!==null?lookup(best,s.gender,c.level,akey):(allFoul(ev.tr,akey)?0:null);
+  const bestSc=best!==null?lookup(best,s.gender,c.level,akey):null;
   const bv=document.getElementById('tr-best-val');const bs=document.getElementById('tr-best-sc');
   if(bv)bv.textContent=best!==null?best+' '+ac.u:'—';
   if(bs)bs.textContent=bestSc!==null?fmt(bestSc)+'/20':'—';
@@ -7293,7 +7292,7 @@ var FAQ=[
  {id:'f98',s:9,q:'تلميذ غاب يوم الفرض أو الاختبار، ماذا أفعل؟',kw:'غائب غياب يوم الاختبار الفرض صفر 00 مبرر منقطع استدراك',
   a:'<ol><li>افتح <b>📝 الفرض</b> أو <b>الاختبار</b> للتلميذ ← <b>🚫 غائب يوم الاختبار</b>.</li><li><b>بدون مبرر</b> أو <b>منقطع</b>: النقطة <b>00</b> في الكشف والمعدل.</li><li><b>بمبرر</b>: الخانات فارغة حتى الاستدراك.</li><li>إن أجرى التقييم لاحقاً: أدخل نتيجته عادياً فتُلغى الحالة وحدها. وزر <b>إلغاء</b> يزيلها إن أخطأت.</li><li>الغائب لا يظهر في الكرونو ولوحة القياس والتنقيط الجماعي.</li></ol>'},
  {id:'f97',s:9,q:'كيف أقيس الوثب والرمي وأسجّل المحاولة الخاطئة؟',kw:'لوحة القياس وثب طويل جلة رمي مسافة محاولة خاطئة x الغاء المحاولة تلقائي يدوي',
-  a:'<ol><li>افتح <b>📝 فرض</b> أو <b>اختبار</b> لتلميذ نشاطه وثب أو رمي.</li><li>اضغط <b>📏 لوحة القياس + التقييم</b>.</li><li>اكتب المسافة بأزرار الأرقام ← <b>↵ المحاولة التالية</b>.</li><li><b>✗ محاولة خاطئة</b>: تُسجَّل <b>x</b> (تُحسب محاولة ولا تدخل في الأفضل). إذا كانت المحاولات الثلاث كلها x فالنقطة الفردية <b>00</b>، وإن أعدت له وسجّل مسافة صحيحة اكتبها مكان إحدى x فتُحسب نقطتها.</li><li><b>🚫 إلغاء المحاولة</b>: تبقى الخانة فارغة (إصابة أو لم يقم بها).</li><li>قيّم الأداء والمشاركة تحت المحاولات ← <b>💾 حفظ ← التالي</b>: <b>تلقائي</b> ينتقل للتلميذ الموالي، <b>يدوي</b> تختاره بنفسك.</li><li>المعفى والمريض والغائب لا يظهرون في القائمة، وحرف x يظهر في الكشوف.</li></ol>'},
+  a:'<ol><li>افتح <b>📝 فرض</b> أو <b>اختبار</b> لتلميذ نشاطه وثب أو رمي.</li><li>اضغط <b>📏 لوحة القياس + التقييم</b>.</li><li>اكتب المسافة بأزرار الأرقام ← <b>↵ المحاولة التالية</b>.</li><li><b>✗ محاولة خاطئة</b>: تُسجَّل <b>x</b> (تُحسب محاولة ولا تدخل في الأفضل). إذا كانت المحاولات الثلاث كلها x فلا تُحتسب نقطة النشاط الفردي، وتُحسب نقطة النشاط الجماعي وحدها. وإن أعدت له وسجّل مسافة صحيحة اكتبها مكان إحدى x فتُحسب نقطتها.</li><li><b>🚫 إلغاء المحاولة</b>: تبقى الخانة فارغة (إصابة أو لم يقم بها).</li><li>قيّم الأداء والمشاركة تحت المحاولات ← <b>💾 حفظ ← التالي</b>: <b>تلقائي</b> ينتقل للتلميذ الموالي، <b>يدوي</b> تختاره بنفسك.</li><li>المعفى والمريض والغائب لا يظهرون في القائمة، وحرف x يظهر في الكشوف.</li></ol>'},
  {id:'f65',s:9,q:'كيف أوزّع التلاميذ على المستويات للنشاط الجماعي؟',kw:'مستويات المستوى الاول الثاني الثالث niveaux جماعي',
   a:'<ol><li><b>🎯 الأنشطة</b> ← <b>🤝 فتح الفرق والمستويات</b>.</li><li>اختر القسم والجنس ثم تبويب المستويات.</li><li>انقل كل تلميذ إلى مستواه (الأول 10–13 · الثاني 14–16 · الثالث 17–19).</li></ol>',
   img:[]},
@@ -9278,7 +9277,7 @@ function dmRender(){var b=document.getElementById('dm-body');if(!b)return;var cl
   var ak=dmAk(s);
   if(!ak){b.innerHTML=h+'<div style="padding:16px;text-align:center;color:#fbbf24;font-weight:800;font-size:12px">⚠️ النشاط الفردي لهذا التلميذ ليس وثباً أو رمياً</div>';return;}
   var ac=AF[ak],ev=dmEv(s),lk=isLocked(DM.tk),lv=cls?cls.level:null;
-  var trL=ev.tr.slice();if(DM.buf!==null&&DM.buf!==''&&DM.buf!=='.')trL[DM.k]=parseFloat(DM.buf);var best=bestTrial(trL,ak),bsc=best!==null?lookup(best,s.gender,lv,ak):(allFoul(trL,ak)?0:null);
+  var trL=ev.tr.slice();if(DM.buf!==null&&DM.buf!==''&&DM.buf!=='.')trL[DM.k]=parseFloat(DM.buf);var best=bestTrial(trL,ak),bsc=best!==null?lookup(best,s.gender,lv,ak):null;
   h+='<div style="font-size:11px;font-weight:800;color:#94a3b8;text-align:center">'+ac.ic+' '+ac.n+' ('+ac.u+')'+(lk?' · <span style="color:#f87171">🔒 '+TLB[DM.tk]+' مقفل</span>':'')+'</div>';
   h+='<div class="dm-trs" style="grid-template-columns:repeat('+ac.tr+',1fr)">';
   for(var i=0;i<ac.tr;i++){var on=i===DM.k;var raw=(on&&DM.buf!==null)?DM.buf:ev.tr[i];var x=raw==='x';var hv=!x&&raw!==''&&raw!=null&&!isNaN(parseFloat(raw));
