@@ -82,8 +82,8 @@ function fsGet(){var v='';try{v=localStorage.getItem('ss_fsize')||'';}catch(e){}
 function fsApply(){var c=document.documentElement.classList,v=fsGet();c.remove('fs-l','fs-xl');if(v!=='m')c.add('fs-'+v);}
 fsApply();
 try{if(localStorage.getItem('ss_theme')==='nb'){localStorage.setItem('ss_skin','nb');localStorage.setItem('ss_theme','light');}}catch(e){}
-function thGet(){var v='';try{v=localStorage.getItem('ss_skin')||'';}catch(e){}return v==='nb'?'nb':'orig';}
-function thApply(){document.documentElement.classList.toggle('th-nb',thGet()==='nb');}
+function thGet(){var v='';try{v=localStorage.getItem('ss_skin')||'';}catch(e){}return (v==='nb'||v==='clay')?v:'orig';}
+function thApply(){document.documentElement.classList.toggle('th-nb',thGet()==='nb');var l=document.getElementById('clay-css');if(l)l.disabled=thGet()!=='clay';}
 thApply();
 var UI_KEYS=['ss_font','ss_fieldbg','ss_color','ss_fsize','ss_skin'];
 function uiSnap(){var o={};UI_KEYS.forEach(function(k){try{var v=localStorage.getItem(k);if(v)o[k]=v;}catch(e){}});return o;}
@@ -807,6 +807,13 @@ body:has(#bnw[style*="none"]) #ev-kbbar{left:50%}
 #hbody>.stuhdr,#hbody>.stuhdr ~ *{margin-right:452px}
 }
 </style>
+<link rel="stylesheet" href="./clay.css?v=2.29.0" id="clay-css">
+<script>
+/* «القطنية» خيار داخل «سمة التطبيق والكشوف» (ss_skin=clay): تفعّل clay.css، وأي سمة أخرى تطفئه. الافتراضي الأصلية. */
+function clayApply(){thApply();}
+clayApply();
+document.addEventListener('DOMContentLoaded',clayApply);
+</script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -1519,7 +1526,7 @@ body:has(#bnw[style*="none"]) #ev-kbbar{left:50%}
         <div class="ail">التطبيق الاحترافي لأساتذة التربية البدنية والرياضية</div>
         <div style="height:14px"></div>
         <div class="ail">المطور: <strong style="color:var(--g)">Delbaz_Med</strong></div>
-        <div class="ail">الإصدار: <strong style="color:var(--gold)">2.28.1 · 18 ديسمبر 2026</strong></div>
+        <div class="ail">الإصدار: <strong style="color:var(--gold)">2.29.0 · 27 ديسمبر 2026</strong></div>
         <button onclick="showWhatsNewModal(true)" style="margin-top:10px;padding:9px 16px;border-radius:10px;border:1px solid var(--ln);background:var(--p3);color:var(--tx);font-family:var(--ff);font-size:12px;font-weight:800;cursor:pointer">📜 سجل التغييرات</button>
         <div class="ail" style="margin-top:8px">EPS · DZ · 2026</div>
       </div>
@@ -6348,7 +6355,7 @@ function fbSet(k){try{if(k==='orig')localStorage.removeItem('ss_fieldbg');else l
 var CLS={orig:'الأصلي',on:'ملوّن هادئ',strong:'ملوّن واضح'};
 function rColorUi(){var el=document.getElementById('cl-opts');if(!el)return;var v=clGet(),h='';Object.keys(CLS).forEach(function(k){h+='<button class="'+(v===k?'on':'')+'" onclick="clSet(\''+k+'\')">'+CLS[k]+'</button>';});el.innerHTML=h;}
 function clSet(k){try{if(k==='orig')localStorage.removeItem('ss_color');else localStorage.setItem('ss_color',k);}catch(e){}clApply();rColorUi();toast('🎨 ألوان الواجهة',CLS[k],'su',1400);}
-var THS={orig:'الأصلية',nb:'النبراس (كحلي وذهبي)'};
+var THS={orig:'الأصلية',nb:'النبراس (كحلي وذهبي)',clay:'القطنية ☁️'};
 function rThemeUi(){var el=document.getElementById('th-opts');if(!el)return;var v=thGet(),h='';Object.keys(THS).forEach(function(k){h+='<button class="'+(v===k?'on':'')+'" onclick="thSet(\''+k+'\')">'+THS[k]+'</button>';});el.innerHTML=h;}
 function thSet(k){try{if(k==='orig')localStorage.removeItem('ss_skin');else localStorage.setItem('ss_skin',k);}catch(e){}thApply();rThemeUi();
   if(k==='nb'&&!document.body.classList.contains('light')){try{toggleTheme();}catch(e){}toast('🖌️ النبراس','سمة نهارية — تم التحويل إلى الوضع النهاري','su',2200);}else toast('🖌️ سمة التطبيق',THS[k],'su',1400);}
@@ -6360,7 +6367,7 @@ function toggleApp(){var b=document.getElementById('app-body'),a=document.getEle
 function ftSave(o){try{localStorage.setItem('ss_font',JSON.stringify(o));}catch(e){}ftApply();rFont();}
 function ftSet(k){var o=ftGet();o.f=k;ftSave(o);toast('🔤 الخط',FTS[k].n,'su',1600);}
 function ftScope(s){var o=ftGet();o.s=s;ftSave(o);}
-function rSettings(){try{rFont();}catch(e){}try{rTst();}catch(e){}try{rGb();}catch(e){}document.getElementById('st-tc').value=D.settings.teacher||'';document.getElementById('st-sc').value=D.settings.school||'';document.getElementById('st-yr').value=D.settings.year||'';document.getElementById('st-pr').value=D.settings.principal||'';document.getElementById('st-dr').value=D.settings.director||'';document.getElementById('st-co').value=D.settings.counselor||'';document.getElementById('st-wi').value=wilayaName();document.getElementById('st-bu').value=bursarName();var sit=document.getElementById('sync-ind-tgl');if(sit)sit.className='tgl'+(localStorage.getItem('ss_syncIndicatorOff')==='1'?'':' on');var wt=document.getElementById('wake-tgl');if(wt)wt.className='tgl'+(wakeOn()?' on':'');rTrash();rSlots();try{bkDraw();}catch(e){}try{ttsDraw();}catch(e){}try{hlDraw();}catch(e){}}
+function rSettings(){try{clayApply();}catch(e){}try{rFont();}catch(e){}try{rTst();}catch(e){}try{rGb();}catch(e){}document.getElementById('st-tc').value=D.settings.teacher||'';document.getElementById('st-sc').value=D.settings.school||'';document.getElementById('st-yr').value=D.settings.year||'';document.getElementById('st-pr').value=D.settings.principal||'';document.getElementById('st-dr').value=D.settings.director||'';document.getElementById('st-co').value=D.settings.counselor||'';document.getElementById('st-wi').value=wilayaName();document.getElementById('st-bu').value=bursarName();var sit=document.getElementById('sync-ind-tgl');if(sit)sit.className='tgl'+(localStorage.getItem('ss_syncIndicatorOff')==='1'?'':' on');var wt=document.getElementById('wake-tgl');if(wt)wt.className='tgl'+(wakeOn()?' on':'');rTrash();rSlots();try{bkDraw();}catch(e){}try{ttsDraw();}catch(e){}try{hlDraw();}catch(e){}}
 function saveSettings(){D.settings.teacher=ssName(document.getElementById('st-tc').value.trim());D.settings.school=ssName(document.getElementById('st-sc').value.trim());D.settings.year=ssName(document.getElementById('st-yr').value.trim())||curSeason();D.settings.principal=ssName(document.getElementById('st-pr').value.trim());D.settings.director=ssName(document.getElementById('st-dr').value.trim());D.settings.counselor=ssName(document.getElementById('st-co').value.trim());D.settings.wilaya=ssName(document.getElementById('st-wi').value.trim());D.settings.bursar=ssName(document.getElementById('st-bu').value.trim());try{var _h=invD().hdr;_h.dir=D.settings.wilaya;_h.econ=D.settings.bursar;}catch(e){}SD();toast('تم الحفظ','تم حفظ المعلومات الشخصية');}
 
 // ═══════════════════════════════════════════════════════
@@ -11401,9 +11408,10 @@ function invBillRe(i){var f=invD().bills[i];if(!f)return;invBillOut({sup:f.sup,n
 function invBillRm(i){var v=invD(),f=v.bills[i];if(!f)return;dlgConfirm({icon:'🗑️',tone:'red',title:'حذف الفاتورة من الأرشيف؟',subject:{ini:'🧾',name:'فاتورة '+(f.no||''),meta:f.sup||''},sub:'لا يُعدَّل المخزن؛ الكميات المُدخلة تبقى فيه.',confirmText:'حذف'}).then(function(ok){if(!ok)return;snapshot('حذف فاتورة');v.bills.splice(i,1);SD();invBills();});}
 
 var CHANGELOG = {
-  version: '2.28.1',
-  date: '18 ديسمبر 2026',
+  version: '2.29.0',
+  date: '27 ديسمبر 2026',
   items: [
+    {ic:'☁️', t:'سمة القطنية الاختيارية', d:'في «⚙️ الإعدادات ← 🎨 المظهر ← سمة التطبيق والكشوف» خيار جديد «القطنية ☁️» جنب الأصلية والنبراس: ألوان باستيل وبطاقات وأزرار منتفخة كالقطن وأزرار سفلية صغار بارزون، بنسخة ليلية أيضاً. من أرادها يفعّلها، ومن لم يرد يبقى على الأصلية كما هي، والاختيار يتحفظ في الجهاز.'},
     {ic:'🗂️', t:'معايير م.م المخصَّصة لكل فصل', d:'تعديل المعايير أو الحصص أو الطريقة في فصل لا يغيّر نتائج فصل آخر فيه نقاط: إن وضعت معايير في الفصل الثاني تبقى نتائج الأول كما هي، وفي الثالث تبقى نتائج الأول والثاني. الفصل الذي لم يبدأ بعد يأخذ المعايير الجديدة، وقفل الفصل يحفظ معاييره كاملة.'},
     {ic:'🗑️', t:'طلب حذف الحساب', d:'في «⚙️ الإعدادات ← ☁️ المزامنة والنسخ الاحتياطي ← 🗑️ طلب حذف الحساب»: بكلمة السر وكتابة «حذف» يُحذف حسابك ونسختك السحابية نهائياً، وتبقى بيانات الهاتف. ويمكن الحذف أيضاً من صفحة delete-account.html في الموقع، وصفحة «سياسة الخصوصية» الكاملة متاحة من نافذة الخصوصية.'},
     {ic:'🖥️', t:'وضع الكمبيوتر لكل الشاشات', d:'يشتغل الآن على نوافذ أصغر وعلى الشاشات المكبَّرة في ويندوز (125% أو 150%): الشريط الجانبي وعرض النافذة كاملاً، والرئيسية بعمودين على الشاشات الأعرض فقط.'},

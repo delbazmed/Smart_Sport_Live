@@ -1,0 +1,196 @@
+/* Smart Sport — تجربة محلية Claymorphism / Soft UI قطنية باستيل
+   الألوان الأربعة فقط: أخضر نعناعي، أزرق سماوي، أصفر زبدي، أزرق لافندر فاتح — بلا وردي نهائياً.
+   هذا الملف وحده + سطر ربط واحد يغيّران الشكل؛ لا وظيفة تغيّرت.
+   احذف مجلد clay-trial كاملاً لحذف التجربة ويرجع كل شيء كما كان. */
+
+/* ── متغيرات النهار القطنية ─────────────────────────────── */
+:root,body.light{
+  --mint:#a9e8c8;--mint2:#dcf7e9;--mintd:#0e6b4a;
+  --sky:#aedcf5;--sky2:#dff2fc;--skyd:#1c5d8a;
+  --butter:#f9e29c;--butter2:#fdf3d3;--butterd:#8a6410;
+  --lav:#c9d4f6;--lav2:#e7ecfc;--lavd:#44539e;
+  --bg:#eef8f2;--p1:#ffffff;--p2:#ffffff;--p3:#f2f8f5;--p4:#e2efe8;
+  --ln:rgba(35,80,95,.07);--ln2:rgba(35,80,95,.12);
+  --g:#0e6b4a;--g2:#0a543a;--gb:rgba(169,232,200,.5);--gg:rgba(64,170,125,.35);
+  --gold:#8a6410;--gob:rgba(249,226,156,.6);
+  --red:#b45a32;--rb:rgba(249,226,156,.65);
+  --blu:#1c5d8a;--blub:rgba(174,220,245,.55);
+  --pnk:#44539e;--pnkb:rgba(201,212,246,.55);
+  --tx:#1b3348;--tx2:#44657c;--tx3:#7d97a8;
+  --r:24px;--rl:30px;
+  --clay-out:9px 11px 22px rgba(88,140,165,.20);
+  --clay-in:inset 3px 3px 7px rgba(255,255,255,.95),inset -5px -7px 12px rgba(110,160,185,.20);
+  --clay-sink:inset 5px 6px 12px rgba(90,140,165,.28),inset -3px -3px 7px rgba(255,255,255,.85);
+}
+body{background:linear-gradient(160deg,#e6f8ee 0%,#e7f4fc 45%,#edf0fc 100%) fixed;color:var(--tx)}
+
+/* ── الترويسة ───────────────────────────────────────────── */
+.hdr{background:transparent;border-bottom:none;padding:18px 20px 10px}
+.hdr::after{display:none}
+.hbrand{color:var(--mintd)}
+.hb{width:44px;height:44px;border:none;background:var(--butter2);color:var(--butterd);border-radius:17px;
+  box-shadow:5px 6px 13px rgba(190,160,70,.28),inset 2px 2px 5px #fff,inset -3px -4px 8px rgba(210,175,80,.30)}
+.hb:active{box-shadow:var(--clay-sink);transform:translateY(2px)}
+.hb.ac{background:var(--mint2);color:var(--mintd);border:none}
+
+/* ── تبويبات الأقسام: حبوب قطنية ملوّنة بالتناوب ───────── */
+.ctrow{border-bottom:none;padding:14px 18px 6px}
+.ctab{border:none;border-radius:999px;padding:13px 18px;min-width:86px;color:var(--tx);
+  background:var(--mint2);box-shadow:6px 7px 15px rgba(80,165,130,.25),inset 2px 2px 5px #fff,inset -4px -5px 9px rgba(90,180,140,.30)}
+.ctab:nth-child(4n+2){background:var(--sky2);box-shadow:6px 7px 15px rgba(90,150,195,.25),inset 2px 2px 5px #fff,inset -4px -5px 9px rgba(100,165,210,.30)}
+.ctab:nth-child(4n+3){background:var(--butter2);box-shadow:6px 7px 15px rgba(195,165,75,.28),inset 2px 2px 5px #fff,inset -4px -5px 9px rgba(215,180,85,.32)}
+.ctab:nth-child(4n+4){background:var(--lav2);box-shadow:6px 7px 15px rgba(115,130,195,.25),inset 2px 2px 5px #fff,inset -4px -5px 9px rgba(125,145,210,.30)}
+.ctab.on{outline:3px solid var(--mint);outline-offset:-3px;color:var(--mintd)}
+.ctab:active{box-shadow:var(--clay-sink);transform:translateY(2px)}
+.ctadd{width:44px;height:44px;border:none;border-radius:16px;background:#fff;color:var(--skyd);
+  box-shadow:5px 6px 13px rgba(88,140,165,.22),var(--clay-in)}
+
+/* ── البطاقات المنتفخة ──────────────────────────────────── */
+.tmc,.ann-stat,.st,.ach,.ab,.exrow{background:#fff;border:none;border-radius:28px;
+  box-shadow:var(--clay-out),var(--clay-in)}
+.tmc:nth-child(3n+1){background:linear-gradient(150deg,#fff,var(--mint2))}
+.tmc:nth-child(3n+2){background:linear-gradient(150deg,#fff,var(--sky2))}
+.tmc:nth-child(3n){background:linear-gradient(150deg,#fff,var(--butter2))}
+.tmc:active,.ab:active{box-shadow:var(--clay-sink);transform:translateY(2px) scale(.98)}
+.ab.cg svg{color:var(--mintd)}.ab.co svg{color:var(--butterd)}.ab.cb svg{color:var(--skyd)}
+.achic{border-radius:14px;background:var(--lav2);
+  box-shadow:inset 2px 2px 4px #fff,inset -3px -4px 7px rgba(125,145,210,.35)}
+.st:nth-child(3n+1){background:linear-gradient(150deg,#fff,var(--sky2))}
+.st:nth-child(3n+2){background:linear-gradient(150deg,#fff,var(--lav2))}
+.st:nth-child(3n){background:linear-gradient(150deg,#fff,var(--mint2))}
+
+/* ── أزرار كبيرة منتفخة، والرئيسي يغوص عند الضغط ───────── */
+.ibtn{border:none;border-radius:20px;padding:14px 10px;background:var(--sky2);color:var(--skyd);
+  box-shadow:6px 7px 15px rgba(90,150,195,.25),inset 2px 2px 5px #fff,inset -4px -5px 9px rgba(100,165,210,.30)}
+.ibtn.gr{background:var(--mint2);color:var(--mintd);
+  box-shadow:6px 7px 15px rgba(80,165,130,.28),inset 2px 2px 5px #fff,inset -4px -5px 9px rgba(90,180,140,.32)}
+.ibtn:active{box-shadow:var(--clay-sink);transform:translateY(2px)}
+.btn-g,.fab{background:linear-gradient(145deg,var(--mint),#7fd8ae);color:#0b4a33;border:none;border-radius:24px;
+  box-shadow:8px 10px 20px rgba(64,170,125,.38),inset 3px 3px 6px rgba(255,255,255,.85),inset -5px -6px 11px rgba(30,130,90,.35)}
+.btn-g:active,.fab:active{box-shadow:inset 6px 7px 14px rgba(30,130,90,.45),inset -3px -3px 7px rgba(255,255,255,.7);transform:translateY(3px)}
+.fab-g{background:linear-gradient(145deg,var(--butter),#f3d475);color:#6d4f0c;
+  box-shadow:8px 10px 20px rgba(200,165,70,.40),inset 3px 3px 6px rgba(255,255,255,.9),inset -5px -6px 11px rgba(190,150,50,.38)}
+.sact-btn{border:none;border-radius:16px;background:var(--lav2);color:var(--lavd);padding:9px 4px;
+  box-shadow:4px 5px 11px rgba(115,130,195,.22),inset 2px 2px 4px #fff,inset -3px -4px 7px rgba(125,145,210,.30)}
+.sact-btn:active{box-shadow:var(--clay-sink);transform:translateY(2px)}
+.sdel{border-radius:14px;background:var(--butter2);color:var(--butterd);
+  box-shadow:3px 4px 9px rgba(195,165,75,.30),inset 2px 2px 4px #fff,inset -2px -3px 6px rgba(215,180,85,.35)}
+
+/* ── تبويبات الفصول والشرائح ────────────────────────────── */
+.ttabs{background:transparent}
+.ttab{border:none;border-radius:999px;padding:12px 18px;background:#fff;color:var(--tx2);
+  box-shadow:5px 6px 13px rgba(88,140,165,.20),var(--clay-in)}
+.ttab[data-t="t1"].on{background:var(--sky);color:var(--skyd)}
+.ttab[data-t="t2"].on{background:var(--mint);color:var(--mintd)}
+.ttab[data-t="t3"].on{background:var(--butter);color:var(--butterd)}
+.ttab[data-t="annual"].on{background:var(--lav);color:var(--lavd)}
+.ttab:active{box-shadow:var(--clay-sink);transform:translateY(2px)}
+.ttab-help{border:none;background:var(--lav2);color:var(--lavd);
+  box-shadow:4px 5px 11px rgba(115,130,195,.25),inset 2px 2px 4px #fff,inset -3px -4px 7px rgba(125,145,210,.30)}
+.ttab-help:hover,.ttab-help:active{background:var(--lav);color:var(--lavd)}
+.sectab.on{background:var(--mint);color:var(--mintd);border-color:transparent}
+
+/* ── صفوف التلاميذ والأفاتار ────────────────────────────── */
+.srow-wrap{border-bottom:none}
+.sav{border-radius:17px}
+.sav.m{background:linear-gradient(145deg,var(--sky),var(--sky2));color:var(--skyd);
+  box-shadow:4px 5px 11px rgba(90,150,195,.30),inset 2px 2px 4px rgba(255,255,255,.85),inset -3px -4px 7px rgba(100,165,210,.35)}
+.sav.f{background:linear-gradient(145deg,var(--lav),var(--lav2));color:var(--lavd);
+  box-shadow:4px 5px 11px rgba(115,130,195,.30),inset 2px 2px 4px rgba(255,255,255,.85),inset -3px -4px 7px rgba(125,145,210,.35)}
+.sav.m::after{background:var(--sky)}.sav.f::after{background:var(--lav)}
+.shav{border-radius:22px}
+.shav.m{background:linear-gradient(145deg,var(--sky),var(--sky2));color:var(--skyd)}
+.shav.f{background:linear-gradient(145deg,var(--lav),var(--lav2));color:var(--lavd)}
+.shero{border-bottom:none;background:transparent}
+.mcn{color:var(--mintd)}
+
+/* ── خانات غائرة وأشرطة تقدم ────────────────────────────── */
+input,select,textarea{border:none!important;border-radius:18px!important;background:#eef6f2!important;color:var(--tx)!important;
+  box-shadow:var(--clay-sink)!important}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--sky);outline-offset:-3px}
+.gb-f input,.gb-t input{border-radius:16px!important}
+.gbar,.ann-t-bar{height:12px;border-radius:99px;background:#e9f2ee;box-shadow:var(--clay-sink)}
+.gfil,.ann-t-fill{border-radius:99px;
+  box-shadow:inset 2px 2px 4px rgba(255,255,255,.8),inset -2px -3px 5px rgba(20,90,70,.30)}
+.tgl{border:none;background:#e3efe9;box-shadow:var(--clay-sink)}
+.tgl::after{background:#fff;box-shadow:2px 3px 6px rgba(88,140,165,.35),inset 1px 1px 2px #fff,inset -2px -2px 4px rgba(110,160,185,.30)}
+.tgl.on{background:var(--mint)}
+
+/* ── التنقل السفلي: أزرار صغار بارزون كالقطن (كما في الدورة) ── */
+.bnw{background:linear-gradient(to top,rgba(238,248,242,.92) 55%,transparent);
+  padding:14px 14px 16px}
+.bnav{background:transparent;border:none;border-radius:0;padding:0;gap:8px;
+  box-shadow:none;align-items:flex-end}
+.np{display:none}
+.ni{flex:1;background:#fff;border:none;border-radius:20px;height:56px;
+  justify-content:center;
+  padding:6px 2px 5px;gap:2px;font-size:10px;font-weight:800;color:var(--tx3);
+  box-shadow:4px 6px 12px rgba(88,140,165,.30),inset 2px 2px 4px #fff,
+    inset -3px -4px 7px rgba(110,160,185,.28);
+  transition:transform .18s,box-shadow .18s,background .18s,color .18s}
+.ni svg{width:19px;height:19px}
+.ni.on{background:linear-gradient(145deg,var(--mint),#7fd8ae)!important;
+  color:#0b4a33;transform:translateY(-5px);
+  box-shadow:5px 9px 16px rgba(64,170,125,.42),inset 2px 2px 5px rgba(255,255,255,.85),
+    inset -4px -5px 9px rgba(30,130,90,.35)}
+.ni:active{transform:translateY(1px);
+  box-shadow:inset 4px 5px 10px rgba(88,140,165,.35),inset -2px -2px 5px #fff}
+.ni.on:active{transform:translateY(-2px)}
+
+/* ── نوافذ منبثقة وجداول ────────────────────────────────── */
+.ov-card,.modal,.sheet,.card{background:#fff;border:none;border-radius:32px;
+  box-shadow:12px 16px 34px rgba(88,140,165,.30),var(--clay-in)}
+table{border-collapse:separate;border-spacing:0}
+th{background:var(--sky2);color:var(--skyd)}
+td,th{border-color:rgba(35,80,95,.08)}
+
+/* ── الليلية القطنية: نفس الباستيل على كحلي ناعم ────────── */
+body:not(.light){
+  --bg:#16222f;--p1:#1d2c3d;--p2:#22344a;--p3:#283c55;--p4:#314863;
+  --ln:rgba(255,255,255,.06);--ln2:rgba(255,255,255,.10);
+  --tx:#eaf4fb;--tx2:#b7cbdd;--tx3:#829db3;
+  --g:#7fd8ae;--g2:#5cc794;--gb:rgba(127,216,174,.18);--gg:rgba(127,216,174,.30);
+  --gold:#f3d475;--gob:rgba(243,212,117,.18);
+  --red:#f0b27a;--rb:rgba(240,178,122,.18);
+  --blu:#8ecdf2;--blub:rgba(142,205,242,.18);
+  --pnk:#aebcf0;--pnkb:rgba(174,188,240,.18);
+  --clay-out:9px 11px 22px rgba(0,0,0,.42);
+  --clay-in:inset 3px 3px 7px rgba(255,255,255,.10),inset -5px -7px 12px rgba(0,0,0,.35);
+  --clay-sink:inset 5px 6px 12px rgba(0,0,0,.45),inset -3px -3px 7px rgba(255,255,255,.08);
+  background:linear-gradient(160deg,#14202e 0%,#182635 50%,#1a2438 100%) fixed;
+}
+body:not(.light) .tmc,body:not(.light) .ann-stat,body:not(.light) .st,
+body:not(.light) .ach,body:not(.light) .ab,body:not(.light) .exrow,
+body:not(.light) .ov-card,body:not(.light) .modal,body:not(.light) .sheet,body:not(.light) .card{
+  background:linear-gradient(150deg,#243850,#1f3049)}
+body:not(.light) .ctab{background:#243850;color:var(--tx)}
+body:not(.light) .ctab.on{outline-color:var(--mint);color:var(--mint)}
+body:not(.light) .ttab{background:#243850;color:var(--tx2)}
+body:not(.light) .ttab[data-t="t1"].on{background:#2c5d84;color:#dff2fc}
+body:not(.light) .ttab[data-t="t2"].on{background:#1e6b4f;color:#dcf7e9}
+body:not(.light) .ttab[data-t="t3"].on{background:#7d5f16;color:#fdf3d3}
+body:not(.light) .ttab[data-t="annual"].on{background:#3d4b8f;color:#e7ecfc}
+body:not(.light) .hb{background:#3a341f;color:var(--butter)}
+body:not(.light) .ibtn{background:#24425f;color:#bfe3f8}
+body:not(.light) .ibtn.gr{background:#1e4a3a;color:#b9ecd2}
+body:not(.light) .sact-btn{background:#2c3866;color:#cdd8f8}
+body:not(.light) input,body:not(.light) select,body:not(.light) textarea{
+  background:#182635!important;color:var(--tx)!important}
+body:not(.light) .bnav{background:transparent}
+body:not(.light) .ni{background:#243850;color:var(--tx3);
+  box-shadow:4px 6px 12px rgba(0,0,0,.42),inset 2px 2px 4px rgba(255,255,255,.10),
+    inset -3px -4px 7px rgba(0,0,0,.35)}
+body:not(.light) .ni.on{background:linear-gradient(145deg,#2e8a63,#1e6b4f)!important;
+  color:#dcf7e9;
+  box-shadow:5px 9px 16px rgba(0,0,0,.50),inset 2px 2px 5px rgba(255,255,255,.18),
+    inset -4px -5px 9px rgba(0,0,0,.40)}
+body:not(.light) .bnw{background:linear-gradient(to top,rgba(22,34,47,.94) 55%,transparent)}
+body:not(.light) th{background:#24425f;color:#bfe3f8}
+body:not(.light) .hbrand{color:var(--mint)}
+
+/* ── الطباعة نظيفة: بلا ظلال قطنية، كل ورقة صفحة واحدة ──── */
+@media print{
+  *{box-shadow:none!important;text-shadow:none!important}
+  body{background:#fff!important;color:#111!important}
+  .bnw,.fab{display:none!important}
+}
